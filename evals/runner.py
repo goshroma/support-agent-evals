@@ -134,9 +134,9 @@ async def run_eval(
     return {"outcomes": outcomes, "records": records, "metrics": aggregate(cases, outcomes, records)}
 
 
-def run_metadata(agent_name: str, golden_path: Path) -> dict:
+def run_metadata(agent_name: str, golden_path: Path, agent: Agent | None = None) -> dict:
     started = datetime.now(UTC)
-    return {
+    meta = {
         "run_id": f"{started.strftime('%Y%m%dT%H%M%SZ')}-{agent_name.replace(':', '.')}",
         "agent": agent_name,
         "started_at": started.isoformat(timespec="seconds"),
@@ -148,6 +148,10 @@ def run_metadata(agent_name: str, golden_path: Path) -> dict:
         "client_timeout_s": EVAL_TIMEOUT_S,
         "python": platform.python_version(),
     }
+    describe = getattr(agent, "metadata", None)
+    if callable(describe):
+        meta.update(describe())
+    return meta
 
 
 def _fmt(value) -> str:
@@ -163,7 +167,8 @@ def render_markdown(meta: dict, metrics: dict, records: list[dict]) -> str:
         f"# Eval run `{meta['run_id']}`",
         "",
         f"Agent `{meta['agent']}` · commit `{meta['git_commit']}` · dataset `{meta['dataset']}` "
-        f"(`{meta['dataset_sha256']}`) · retriever `{meta['retriever']}`",
+        f"(`{meta['dataset_sha256']}`) · retriever `{meta['retriever']}`"
+        + (f" · model `{meta['model']}` · prompts `{meta['prompt_version']}`" if "model" in meta else ""),
         "",
         "| Metric | Value |",
         "|---|---|",
@@ -213,9 +218,10 @@ def main(argv: list[str] | None = None) -> int:
         cases = [c for c in cases if c.id in wanted]
         if missing := wanted - {c.id for c in cases}:
             raise SystemExit(f"unknown case ids: {sorted(missing)}")
-    meta = run_metadata(args.agent, args.golden)
+    agent = resolve_agent(args.agent)
+    meta = run_metadata(args.agent, args.golden, agent)
     with running_mock() as url:
-        run = asyncio.run(run_eval(args.agent, cases, url))
+        run = asyncio.run(run_eval(agent, cases, url))
     target = write_report(meta, run, args.out)
     print((target / "summary.md").read_text(encoding="utf-8"))
     print(f"Report: {target}")
