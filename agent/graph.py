@@ -4,6 +4,7 @@ from functools import lru_cache
 
 from langgraph.graph import END, START, StateGraph
 
+from agent.language import FALLBACK_QUESTIONS, REPAIR_NOTES, reply_matches, ticket_script
 from agent.llm import LLM, LLMError, OllamaLLM
 from agent.prompts import (
     CLARIFY_SYSTEM,
@@ -18,13 +19,39 @@ from agent.state import AgentState, Clarification, Classification, Reply
 from evals.schema import AgentResult
 from evals.toolbox import ToolBox
 
+AGENT_VERSION = "graph-v2"
 AGENT_MAX_RETRIES = 1
 AGENT_RETRY_DELAY_S = 0.5
 SEARCH_K = 5
 ARTICLES_TO_READ = 3
 
 
-def build_graph(llm: LLM, tools: ToolBox, retry_delay_s: float = AGENT_RETRY_DELAY_S):
+def _guard_enabled(language_guard: bool | None) -> bool:
+    if language_guard is not None:
+        return language_guard
+    return os.getenv("AGENT_LANGUAGE_GUARD", "1") == "1"
+
+
+def _add_usage(a: dict, b: dict) -> dict:
+    return {k: a.get(k, 0) + b.get(k, 0) for k in a | b}
+
+
+def build_graph(
+    llm: LLM, tools: ToolBox, retry_delay_s: float = AGENT_RETRY_DELAY_S, language_guard: bool | None = None
+):
+    guard = _guard_enabled(language_guard)
+
+    async def generate_in_script(system: str, prompt: str, schema, text_of, expected):
+        out, usage = await llm.structured(system, prompt, schema)
+        text = text_of(out)
+        if not guard or not text.strip() or reply_matches(text, expected):
+            return out, usage, "ok"
+        repaired, more = await llm.structured(f"{system}\n\n{REPAIR_NOTES[expected]}", prompt, schema)
+        usage = _add_usage(usage, more)
+        if reply_matches(text_of(repaired), expected):
+            return repaired, usage, "repaired"
+        return repaired, usage, "mismatch"
+
     async def fetch_context(state: AgentState) -> dict:
         result = await tools.call("get_ticket_context", ticket_id=state["ticket_id"])
         attempts = state.get("fetch_attempts", 0) + 1
@@ -83,40 +110,62 @@ def build_graph(llm: LLM, tools: ToolBox, retry_delay_s: float = AGENT_RETRY_DEL
 
     async def respond(state: AgentState) -> dict:
         prompt = f"{render_ticket(state['context'])}\n\n{render_articles(state['articles'])}"
+        expected = ticket_script(state["context"])
         try:
             system = with_language(RESPOND_SYSTEM, state["classification"].get("language"))
-            reply, usage = await llm.structured(system, prompt, Reply)
+            reply, usage, language = await generate_in_script(
+                system, prompt, Reply, lambda r: r.response if r.answerable else "", expected
+            )
         except LLMError as exc:
             return {"escalation_reason": f"reply generation failed: {exc}", "trace": ["respond:llm_error"]}
+        repair_trace = ["respond:repair"] if language != "ok" else []
         retrieved = {a["id"] for a in state["articles"]}
         cited = [i for i in reply.cited_article_ids if i in retrieved]
         if not reply.answerable or not reply.response.strip():
-            return {"usage": usage, "escalation_reason": "articles do not answer the ticket", "trace": ["respond:no"]}
+            return {
+                "usage": usage,
+                "escalation_reason": "articles do not answer the ticket",
+                "trace": [*repair_trace, "respond:no"],
+            }
+        if language == "mismatch":
+            return {
+                "usage": usage,
+                "escalation_reason": f"reply not in the customer's script ({expected}) after a repair attempt",
+                "trace": [*repair_trace, "respond:wrong_language"],
+            }
         if not cited:
             return {
                 "usage": usage,
                 "escalation_reason": "reply not grounded in any article",
-                "trace": ["respond:ungrounded"],
+                "trace": [*repair_trace, "respond:ungrounded"],
             }
         return {
             "usage": usage,
             "action": "respond",
             "response": reply.response.strip(),
             "cited_article_ids": cited,
-            "trace": ["respond:ok"],
+            "trace": [*repair_trace, "respond:ok"],
         }
 
     def after_respond(state: AgentState) -> str:
         return END if state.get("action") == "respond" else "fallback"
 
     async def clarify(state: AgentState) -> dict:
+        expected = ticket_script(state["context"])
+        trace = ["clarify"]
         try:
             system = with_language(CLARIFY_SYSTEM, state["classification"].get("language"))
-            out, usage = await llm.structured(system, render_ticket(state["context"]), Clarification)
+            out, usage, language = await generate_in_script(
+                system, render_ticket(state["context"]), Clarification, lambda c: c.question, expected
+            )
             question = out.question.strip()
+            if language == "mismatch" or not question:
+                question, trace = FALLBACK_QUESTIONS[expected], ["clarify:fixed_question"]
+            elif language == "repaired":
+                trace = ["clarify:repair", "clarify"]
         except LLMError:
-            usage, question = {}, "Could you share what is failing, since when, and an order or payment ID?"
-        return {"usage": usage, "action": "clarify", "response": question, "trace": ["clarify"]}
+            usage, question, trace = {}, FALLBACK_QUESTIONS[expected], ["clarify:fixed_question"]
+        return {"usage": usage, "action": "clarify", "response": question, "trace": trace}
 
     async def flag_spam(state: AgentState) -> dict:
         return {"action": "flag_spam", "response": "", "trace": ["flag_spam"]}
@@ -192,7 +241,13 @@ async def ollama_agent(task: dict, tools: ToolBox) -> AgentResult:
 
 def _metadata() -> dict:
     llm = _ollama()
-    return {"model": llm.name, "llm_settings": llm.settings, "prompt_version": PROMPT_VERSION}
+    return {
+        "model": llm.name,
+        "llm_settings": llm.settings,
+        "prompt_version": PROMPT_VERSION,
+        "agent_version": AGENT_VERSION,
+        "language_guard": _guard_enabled(None),
+    }
 
 
 ollama_agent.metadata = _metadata
