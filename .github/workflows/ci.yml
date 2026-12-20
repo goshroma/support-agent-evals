@@ -37,3 +37,6 @@ jobs:
 
       - name: Integration tests against mock Freshdesk
         run: pytest tests/integration -q
+
+      - name: Eval harness smoke run (keyword baseline)
+        run: python -m evals.runner --agent baseline-keyword-rules

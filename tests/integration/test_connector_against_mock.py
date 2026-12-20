@@ -143,3 +143,19 @@ async def test_contact_and_article_end_to_end(connector):
 
 async def test_crawl_all_articles(connector):
     assert len(await connector.iter_all_articles()) == 18
+
+
+async def test_search_kb_end_to_end(connector):
+    from src.tools import knowledge
+
+    result = await knowledge.search_kb("proof of delivery")
+    assert [a["id"] for a in result["articles"]] == [5006]
+    assert result["articles"][0]["rank"] == 1
+    assert (await knowledge.search_kb("why is my refund late and what is ARN"))["articles"] == []
+
+
+async def test_search_kb_validation(connector):
+    from src.tools import knowledge
+
+    assert (await knowledge.search_kb("  "))["error"]["type"] == "InvalidInput"
+    assert (await knowledge.search_kb("refund", k=0))["error"]["type"] == "InvalidInput"
