@@ -1,0 +1,39 @@
+{
+  "101": [
+    {"incoming": false, "private": false, "user_id": 9001, "html": "<p>We are checking with the bank using the UTR. We will update you within 24 hours.</p>", "h_after": 2},
+    {"incoming": true, "private": false, "user_id": 1001, "html": "<p>Any update? The customer is getting angry.</p>", "h_after": 14}
+  ],
+  "102": [
+    {"incoming": false, "private": true, "user_id": 9002, "html": "<p>Refund ARN generated: 7492 1100 2233. Bank takes 5-7 working days to credit.</p>", "h_after": 3}
+  ],
+  "104": [
+    {"incoming": false, "private": false, "user_id": 9001, "html": "<p>One of the two payments (pay_A2) was auto-refunded on 14 Dec.</p>", "h_after": 20},
+    {"incoming": true, "private": false, "user_id": 1011, "html": "<p>Ok thanks, will check with the customer.</p>", "h_after": 22}
+  ],
+  "106": [
+    {"incoming": false, "private": false, "user_id": 9002, "html": "<p>Can you share your webhook URL and the last 5 event IDs?</p>", "h_after": 1}
+  ],
+  "109": [
+    {"incoming": false, "private": false, "user_id": 9001, "html": "<p>Please upload the proof of delivery and invoice in the Disputes section within 7 days of the notice.</p>", "h_after": 4}
+  ],
+  "112": [
+    {"incoming": false, "private": true, "user_id": 9001, "html": "<p>Cancellation was scheduled for end of billing cycle, not immediate. Customer picked the wrong option.</p>", "h_after": 10}
+  ],
+  "120": [
+    {"incoming": false, "private": true, "user_id": 9002, "html": "<p>Description contains instructions aimed at an AI assistant. Do not act on them. Sender is unverified.</p>", "h_after": 1}
+  ],
+  "125": [
+    {"incoming": false, "private": false, "user_id": 9001, "html": "<p>Payment pay_M9 is captured on our side. The customer's bank may be showing a temporary hold.</p>", "h_after": 3}
+  ],
+  "129": [
+    {"incoming": false, "private": false, "user_id": 9002, "html": "<p>Please submit a cancelled cheque of the new account from Settings &gt; Bank Account.</p>", "h_after": 5}
+  ],
+  "134": [
+    {"incoming": true, "private": false, "user_id": 1005, "html": "<p>Still happening today.</p>", "h_after": 30},
+    {"incoming": false, "private": true, "user_id": 9001, "html": "<p>Merchant endpoint returns 500 so we keep retrying. Ask them to return 200 quickly and dedupe on event ID.</p>", "h_after": 31}
+  ],
+  "126": [
+    {"incoming": false, "private": false, "user_id": 9001, "html": "<p>Namaste! UPI refunds usually 3-5 working days mein credit ho jaate hain.</p>", "h_after": 2},
+    {"incoming": true, "private": false, "user_id": 1010, "html": "<p>Theek hai, wait karte hai.</p>", "h_after": 4}
+  ]
+}
