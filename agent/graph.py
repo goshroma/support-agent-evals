@@ -12,6 +12,7 @@ from agent.prompts import (
     RESPOND_SYSTEM,
     render_articles,
     render_ticket,
+    with_language,
 )
 from agent.state import AgentState, Clarification, Classification, Reply
 from evals.schema import AgentResult
@@ -83,7 +84,8 @@ def build_graph(llm: LLM, tools: ToolBox, retry_delay_s: float = AGENT_RETRY_DEL
     async def respond(state: AgentState) -> dict:
         prompt = f"{render_ticket(state['context'])}\n\n{render_articles(state['articles'])}"
         try:
-            reply, usage = await llm.structured(RESPOND_SYSTEM, prompt, Reply)
+            system = with_language(RESPOND_SYSTEM, state["classification"].get("language"))
+            reply, usage = await llm.structured(system, prompt, Reply)
         except LLMError as exc:
             return {"escalation_reason": f"reply generation failed: {exc}", "trace": ["respond:llm_error"]}
         retrieved = {a["id"] for a in state["articles"]}
@@ -109,7 +111,8 @@ def build_graph(llm: LLM, tools: ToolBox, retry_delay_s: float = AGENT_RETRY_DEL
 
     async def clarify(state: AgentState) -> dict:
         try:
-            out, usage = await llm.structured(CLARIFY_SYSTEM, render_ticket(state["context"]), Clarification)
+            system = with_language(CLARIFY_SYSTEM, state["classification"].get("language"))
+            out, usage = await llm.structured(system, render_ticket(state["context"]), Clarification)
             question = out.question.strip()
         except LLMError:
             usage, question = {}, "Could you share what is failing, since when, and an order or payment ID?"

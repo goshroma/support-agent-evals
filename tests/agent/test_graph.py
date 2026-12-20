@@ -190,3 +190,21 @@ async def test_usage_accumulates_across_llm_calls(tools):
     model = llm()
     result, _ = await run(109, tools, model)
     assert result.usage["output_tokens"] == 40
+
+
+@pytest.mark.parametrize(
+    "language, expected",
+    [("en", "Write the reply in English."), ("hi", "Devanagari"), ("hinglish", "Latin script")],
+)
+async def test_reply_language_comes_from_classification(tools, language, expected):
+    model = llm(classify=classification().model_copy(update={"language": language}))
+    await run(109, tools, model)
+    assert [name for name, _ in model.calls] == ["Classification", "Reply"]
+    assert expected in model.systems[1]
+    assert "Write the reply" not in model.systems[0]
+
+
+async def test_clarify_question_uses_detected_language(tools):
+    model = llm(classify=classification(action="clarify", category="other").model_copy(update={"language": "hi"}))
+    await run(127, tools, model)
+    assert "Devanagari" in model.systems[1]

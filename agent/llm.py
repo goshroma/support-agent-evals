@@ -58,9 +58,11 @@ class ScriptedLLM:
         self.name = name
         self.responses = responses
         self.calls: list[tuple[str, str]] = []
+        self.systems: list[str] = []
 
     async def structured(self, system: str, user: str, schema: type[T]) -> tuple[T, dict[str, int]]:
         self.calls.append((schema.__name__, user))
+        self.systems.append(system)
         produced = self.responses[schema.__name__](user)
         if isinstance(produced, Exception):
             raise produced
