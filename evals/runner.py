@@ -122,6 +122,8 @@ async def run_eval(
     tickets._client = client
     outcomes, records = [], []
     try:
+        knowledge.reset()
+        await knowledge.warm()
         async with httpx.AsyncClient(base_url=mock_url, timeout=10) as control:
             for case in cases:
                 outcome, record = await run_case(case, agent, control, toolbox_factory)
@@ -143,7 +145,7 @@ def run_metadata(agent_name: str, golden_path: Path, agent: Agent | None = None)
         "git_commit": _git_commit(),
         "dataset": golden_path.name,
         "dataset_sha256": hashlib.sha256(golden_path.read_bytes()).hexdigest()[:16],
-        "retriever": knowledge.RETRIEVER,
+        "retriever": knowledge.describe(),
         "retry_policy": asdict(EVAL_POLICY),
         "client_timeout_s": EVAL_TIMEOUT_S,
         "python": platform.python_version(),

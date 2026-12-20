@@ -1,0 +1,41 @@
+{"id": "R01", "kind": "exact", "query": "amount debited but payment failed", "relevant": [5001, 5019]}
+{"id": "R02", "kind": "exact", "query": "contest a chargeback proof of delivery", "relevant": [5006]}
+{"id": "R03", "kind": "exact", "query": "INVALID_IFSC payout failure", "relevant": [5011]}
+{"id": "R04", "kind": "exact", "query": "change settlement bank account cancelled cheque", "relevant": [5012]}
+{"id": "R05", "kind": "exact", "query": "partial refund", "relevant": [5013]}
+{"id": "R06", "kind": "exact", "query": "payment link expiry expire_by", "relevant": [5016]}
+{"id": "R07", "kind": "exact", "query": "GST invoice download", "relevant": [5017]}
+{"id": "R08", "kind": "exact", "query": "webhook signature verification failing", "relevant": [5048, 5009]}
+{"id": "R09", "kind": "paraphrase", "query": "customer's money got deducted but the order says unsuccessful", "relevant": [5001, 5019]}
+{"id": "R10", "kind": "paraphrase", "query": "how long until the customer gets their money back after I refund via UPI", "relevant": [5002, 5018]}
+{"id": "R11", "kind": "paraphrase", "query": "why did I receive less money in my bank than I sold today", "relevant": [5005, 5038, 5060]}
+{"id": "R12", "kind": "paraphrase", "query": "customer's bank disputed a delivered order, what do I do", "relevant": [5006]}
+{"id": "R13", "kind": "paraphrase", "query": "we keep getting the same event notification several times and create duplicate orders", "relevant": [5009]}
+{"id": "R14", "kind": "paraphrase", "query": "my test credentials work but production ones return unauthorized", "relevant": [5010]}
+{"id": "R15", "kind": "paraphrase", "query": "money I sent to my supplier failed because of the bank branch code", "relevant": [5011, 5041]}
+{"id": "R16", "kind": "paraphrase", "query": "verification of my business was rejected because the address does not match", "relevant": [5008, 5047]}
+{"id": "R17", "kind": "paraphrase", "query": "someone is trying many stolen cards on my checkout", "relevant": [5015]}
+{"id": "R18", "kind": "paraphrase", "query": "subscriber was billed again after they cancelled", "relevant": [5014, 5033]}
+{"id": "R19", "kind": "paraphrase", "query": "link we send customers stops working after a few minutes", "relevant": [5016]}
+{"id": "R20", "kind": "typo", "query": "refnd timline for upi", "relevant": [5002, 5018]}
+{"id": "R21", "kind": "typo", "query": "chargbak evidance upload", "relevant": [5006]}
+{"id": "R22", "kind": "typo", "query": "setlement amount les than sales", "relevant": [5005, 5038, 5060]}
+{"id": "R23", "kind": "typo", "query": "webhok duplicate evnts", "relevant": [5009]}
+{"id": "R24", "kind": "typo", "query": "payout faild invalid ifcs", "relevant": [5011, 5041]}
+{"id": "R25", "kind": "hindi", "query": "रिफंड में कितने दिन लगते हैं", "relevant": [5018, 5002]}
+{"id": "R26", "kind": "hindi", "query": "पैसे कट गए लेकिन भुगतान असफल", "relevant": [5019, 5001]}
+{"id": "R27", "kind": "hindi", "query": "सेटलमेंट बैंक खाता कैसे बदलें", "relevant": [5012]}
+{"id": "R28", "kind": "hindi", "query": "चार्जबैक का विरोध कैसे करें", "relevant": [5006]}
+{"id": "R29", "kind": "hinglish", "query": "refund kab milega upi se", "relevant": [5002, 5018]}
+{"id": "R30", "kind": "hinglish", "query": "paisa kat gaya par payment fail dikha raha hai", "relevant": [5001, 5019]}
+{"id": "R31", "kind": "hinglish", "query": "webhook baar baar aa raha hai same event", "relevant": [5009]}
+{"id": "R32", "kind": "hinglish", "query": "settlement kam aaya hai fees kitni kati", "relevant": [5005, 5038]}
+{"id": "R33", "kind": "similar", "query": "international card refund delay", "relevant": [5028]}
+{"id": "R34", "kind": "similar", "query": "instant refund to customer within minutes", "relevant": [5029]}
+{"id": "R35", "kind": "similar", "query": "settlement held for risk review documents", "relevant": [5036]}
+{"id": "R36", "kind": "similar", "query": "payout reversed after showing success", "relevant": [5040]}
+{"id": "R37", "kind": "similar", "query": "netbanking payment pending for an hour", "relevant": [5020]}
+{"id": "R38", "kind": "similar", "query": "refund failed because the customer's account is closed", "relevant": [5030]}
+{"id": "R39", "kind": "none", "query": "EMI option not showing at checkout", "relevant": []}
+{"id": "R40", "kind": "none", "query": "customer charged in USD instead of INR", "relevant": []}
+{"id": "R41", "kind": "none", "query": "how to export tax form 16", "relevant": []}

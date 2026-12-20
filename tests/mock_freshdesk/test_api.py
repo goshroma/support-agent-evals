@@ -109,7 +109,7 @@ def test_solutions_can_be_crawled(mock):
     for category in mock.get("/solutions/categories").json():
         for folder in mock.get(f"/solutions/categories/{category['id']}/folders").json():
             articles += mock.get(f"/solutions/folders/{folder['id']}/articles").json()
-    assert len(articles) == 18
+    assert len(articles) == 60
     article = mock.get("/solutions/articles/5009").json()
     assert "event ID" in article["description_text"]
 

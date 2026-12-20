@@ -142,11 +142,13 @@ async def test_contact_and_article_end_to_end(connector):
 
 
 async def test_crawl_all_articles(connector):
-    assert len(await connector.iter_all_articles()) == 18
+    assert len(await connector.iter_all_articles()) == 60
 
 
-async def test_search_kb_end_to_end(connector):
+async def test_search_kb_keyword_mode(connector, monkeypatch):
     from src.tools import knowledge
+
+    monkeypatch.setenv("KB_RETRIEVER", "keyword")
 
     result = await knowledge.search_kb("proof of delivery")
     assert [a["id"] for a in result["articles"]] == [5006]
@@ -159,3 +161,53 @@ async def test_search_kb_validation(connector):
 
     assert (await knowledge.search_kb("  "))["error"]["type"] == "InvalidInput"
     assert (await knowledge.search_kb("refund", k=0))["error"]["type"] == "InvalidInput"
+
+
+async def test_search_kb_hybrid_finds_articles_the_keyword_search_misses(connector, monkeypatch):
+    from src.tools import knowledge
+
+    monkeypatch.setenv("KB_RETRIEVER", "hybrid")
+    monkeypatch.setenv("KB_EMBEDDER", "hashing")
+    knowledge.reset()
+    result = await knowledge.search_kb("why is my refund late and what is ARN")
+    ids = [a["id"] for a in result["articles"]]
+    assert result["retriever"] == "hybrid+hashing-char35-4096-chunk80"
+    assert {5003, 5032} & set(ids)
+    assert len(ids) == 5 and [a["rank"] for a in result["articles"]] == [1, 2, 3, 4, 5]
+    knowledge.reset()
+
+
+async def test_search_kb_index_is_built_once_per_client(connector, mock, monkeypatch):
+    from src.tools import knowledge
+
+    monkeypatch.setenv("KB_RETRIEVER", "bm25")
+    knowledge.reset()
+    await knowledge.search_kb("refund timeline")
+    crawl_requests = len(mock.requests())
+    await knowledge.search_kb("chargeback")
+    assert len(mock.requests()) == crawl_requests
+    assert crawl_requests > 5
+    knowledge.reset()
+
+
+async def test_search_kb_reports_embedder_failure(connector, monkeypatch):
+    from src.tools import knowledge
+
+    monkeypatch.setenv("KB_RETRIEVER", "vector")
+    monkeypatch.setenv("KB_EMBEDDER", "ollama:nonexistent")
+    monkeypatch.setenv("OLLAMA_HOST", "http://127.0.0.1:9")
+    knowledge.reset()
+    error = (await knowledge.search_kb("refund"))["error"]
+    assert error["type"] == "RetrieverError"
+    knowledge.reset()
+
+
+async def test_search_kb_crawl_failure_is_structured(connector, mock, monkeypatch):
+    from src.tools import knowledge
+
+    monkeypatch.setenv("KB_RETRIEVER", "bm25")
+    knowledge.reset()
+    mock.fault(path="/api/v2/solutions/categories", kind="status", status=503)
+    error = (await knowledge.search_kb("refund"))["error"]
+    assert error["type"] == "ServerError" and error["retryable"] is True
+    knowledge.reset()

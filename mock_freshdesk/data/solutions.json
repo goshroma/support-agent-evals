@@ -1,36 +1,656 @@
 {
   "categories": [
-    {"id": 1, "name": "Payments", "description": "Payment methods, failures and checkout"},
-    {"id": 2, "name": "Refunds", "description": "Refund timelines and tracking"},
-    {"id": 3, "name": "Settlements & Payouts", "description": "When and how money reaches you"},
-    {"id": 4, "name": "Account & KYC", "description": "Onboarding, verification and account settings"},
-    {"id": 5, "name": "Integration", "description": "API keys, webhooks and developer docs"}
+    {
+      "id": 1,
+      "name": "Payments",
+      "description": "Payment methods, failures and checkout"
+    },
+    {
+      "id": 2,
+      "name": "Refunds",
+      "description": "Refund timelines and tracking"
+    },
+    {
+      "id": 3,
+      "name": "Settlements & Payouts",
+      "description": "When and how money reaches you"
+    },
+    {
+      "id": 4,
+      "name": "Account & KYC",
+      "description": "Onboarding, verification and account settings"
+    },
+    {
+      "id": 5,
+      "name": "Integration",
+      "description": "API keys, webhooks and developer docs"
+    }
   ],
   "folders": [
-    {"id": 11, "category_id": 1, "name": "Payment failures", "description": "Why payments fail and what to do"},
-    {"id": 12, "category_id": 2, "name": "Refund basics", "description": "Refund timelines and tracking"},
-    {"id": 13, "category_id": 3, "name": "Settlements", "description": "Settlement cycles and deductions"},
-    {"id": 14, "category_id": 4, "name": "Account management", "description": "KYC and account settings"},
-    {"id": 15, "category_id": 5, "name": "Developers", "description": "API and webhook guides"}
+    {
+      "id": 11,
+      "category_id": 1,
+      "name": "Payment failures",
+      "description": "Why payments fail and what to do"
+    },
+    {
+      "id": 12,
+      "category_id": 2,
+      "name": "Refund basics",
+      "description": "Refund timelines and tracking"
+    },
+    {
+      "id": 13,
+      "category_id": 3,
+      "name": "Settlements",
+      "description": "Settlement cycles and deductions"
+    },
+    {
+      "id": 14,
+      "category_id": 4,
+      "name": "Account management",
+      "description": "KYC and account settings"
+    },
+    {
+      "id": 15,
+      "category_id": 5,
+      "name": "Developers",
+      "description": "API and webhook guides"
+    },
+    {
+      "id": 16,
+      "category_id": 1,
+      "name": "Payment links and QR",
+      "description": "Links, QR codes and collection"
+    },
+    {
+      "id": 17,
+      "category_id": 3,
+      "name": "Payouts",
+      "description": "Sending money to vendors and customers"
+    },
+    {
+      "id": 18,
+      "category_id": 5,
+      "name": "Checkout and API errors",
+      "description": "Error codes and checkout setup"
+    }
   ],
   "articles": [
-    {"id": 5001, "folder_id": 11, "title": "Amount debited but payment failed", "html": "<p>If a customer's account was debited but the payment shows as failed, the bank reverses the amount automatically within 5-7 working days. Ask the customer for the UTR number so you can track it. You do not need to issue a refund.</p>", "tags": ["upi", "payment-failure"]},
-    {"id": 5002, "folder_id": 12, "title": "Refund timelines by payment method", "html": "<p>Refunds are processed by us within 1 working day. Banks then take 3-5 working days for UPI and 5-7 working days for cards and netbanking to credit the customer.</p>", "tags": ["refund"]},
-    {"id": 5003, "folder_id": 12, "title": "Tracking a refund with the ARN", "html": "<p>Every processed refund has an ARN (Acquirer Reference Number). Share the ARN with the customer so their bank can locate the credit.</p>", "tags": ["refund", "arn"]},
-    {"id": 5004, "folder_id": 13, "title": "Settlement schedule (T+2)", "html": "<p>Payments are settled to your bank account two working days after capture (T+2). Bank holidays and weekends push the settlement to the next working day.</p>", "tags": ["settlement"]},
-    {"id": 5005, "folder_id": 13, "title": "Why is my settlement lower than my sales?", "html": "<p>Settlements are net of transaction fees, GST on fees, refunds and chargebacks deducted in that cycle. Download the settlement report for a line-by-line breakdown.</p>", "tags": ["settlement", "fees"]},
-    {"id": 5006, "folder_id": 11, "title": "Contesting a chargeback", "html": "<p>Upload proof of delivery, invoice and customer communication in the Disputes section within 7 days of the chargeback notice. Late submissions are accepted by default in the customer's favour.</p>", "tags": ["chargeback", "dispute"]},
-    {"id": 5007, "folder_id": 14, "title": "Enabling international card payments", "html": "<p>Request international payments from Settings &gt; Payment Methods. You will need your website's refund policy and a description of what you sell. Approval takes 3-4 working days.</p>", "tags": ["international"]},
-    {"id": 5008, "folder_id": 14, "title": "KYC rejected: common reasons", "html": "<p>The most common reason is an address mismatch between the business PAN and the address proof. Upload a document whose address exactly matches the PAN records, then resubmit.</p>", "tags": ["kyc"]},
-    {"id": 5009, "folder_id": 15, "title": "Webhook retries and duplicate events", "html": "<p>If your endpoint does not return a 2xx within 5 seconds, we retry the webhook with backoff for up to 24 hours. Use the event ID to ignore duplicates, and verify the X-Signature header with your webhook secret.</p>", "tags": ["webhook"]},
-    {"id": 5010, "folder_id": 15, "title": "Test keys vs live keys", "html": "<p>Test and live modes have separate API keys. A 401 after switching modes usually means test keys are still configured. Generate live keys from Settings &gt; API Keys after activation.</p>", "tags": ["api"]},
-    {"id": 5011, "folder_id": 13, "title": "Payout failure codes", "html": "<p>INVALID_IFSC means the IFSC does not match the bank's records for that account. BENEFICIARY_ACCOUNT_CLOSED means the account is closed; the amount is returned to your balance within 2 working days.</p>", "tags": ["payout", "refund"]},
-    {"id": 5012, "folder_id": 13, "title": "Changing your settlement bank account", "html": "<p>Go to Settings &gt; Bank Account and upload a cancelled cheque for the new account. Changes are verified within 2 working days; settlements continue to the old account until then.</p>", "tags": ["settlement", "account"]},
-    {"id": 5013, "folder_id": 12, "title": "Issuing a partial refund", "html": "<p>Open the payment, choose Refund, and enter an amount lower than the captured amount. You can issue several partial refunds until the full amount is refunded.</p>", "tags": ["refund"]},
-    {"id": 5014, "folder_id": 11, "title": "Subscription cancellation options", "html": "<p>Subscriptions can be cancelled immediately or at the end of the current billing cycle. If end-of-cycle is chosen, the next charge still happens once.</p>", "tags": ["subscription"]},
-    {"id": 5015, "folder_id": 11, "title": "Card testing attacks", "html": "<p>Many small failed attempts from one card or IP usually indicate card testing. Enable rate limits on checkout and report the pattern to support so risk rules can block it.</p>", "tags": ["fraud"]},
-    {"id": 5016, "folder_id": 11, "title": "Payment link expiry", "html": "<p>Payment links expire at the time set in expire_by. If expire_by is sent in milliseconds instead of a Unix timestamp in seconds, the link may expire much earlier than expected.</p>", "tags": ["payment-link"]},
-    {"id": 5017, "folder_id": 14, "title": "Downloading GST invoices", "html": "<p>Monthly GST invoices for fees are available under Reports &gt; Invoices from the 5th of the following month.</p>", "tags": ["gst", "invoice"]},
-    {"id": 5018, "folder_id": 12, "title": "रिफंड में कितना समय लगता है", "html": "<p>हम 1 कार्य दिवस में रिफंड प्रोसेस करते हैं। इसके बाद बैंक UPI के लिए 3-5 और कार्ड व नेटबैंकिंग के लिए 5-7 कार्य दिवस लेते हैं।</p>", "tags": ["refund", "hindi"]}
+    {
+      "id": 5001,
+      "folder_id": 11,
+      "title": "Amount debited but payment failed",
+      "html": "<p>If a customer's account was debited but the payment shows as failed, the bank reverses the amount automatically within 5-7 working days. Ask the customer for the UTR number so you can track it. You do not need to issue a refund.</p>",
+      "tags": [
+        "upi",
+        "payment-failure"
+      ]
+    },
+    {
+      "id": 5002,
+      "folder_id": 12,
+      "title": "Refund timelines by payment method",
+      "html": "<p>Refunds are processed by us within 1 working day. Banks then take 3-5 working days for UPI and 5-7 working days for cards and netbanking to credit the customer.</p>",
+      "tags": [
+        "refund"
+      ]
+    },
+    {
+      "id": 5003,
+      "folder_id": 12,
+      "title": "Tracking a refund with the ARN",
+      "html": "<p>Every processed refund has an ARN (Acquirer Reference Number). Share the ARN with the customer so their bank can locate the credit.</p>",
+      "tags": [
+        "refund",
+        "arn"
+      ]
+    },
+    {
+      "id": 5004,
+      "folder_id": 13,
+      "title": "Settlement schedule (T+2)",
+      "html": "<p>Payments are settled to your bank account two working days after capture (T+2). Bank holidays and weekends push the settlement to the next working day.</p>",
+      "tags": [
+        "settlement"
+      ]
+    },
+    {
+      "id": 5005,
+      "folder_id": 13,
+      "title": "Why is my settlement lower than my sales?",
+      "html": "<p>Settlements are net of transaction fees, GST on fees, refunds and chargebacks deducted in that cycle. Download the settlement report for a line-by-line breakdown.</p>",
+      "tags": [
+        "settlement",
+        "fees"
+      ]
+    },
+    {
+      "id": 5006,
+      "folder_id": 11,
+      "title": "Contesting a chargeback",
+      "html": "<p>Upload proof of delivery, invoice and customer communication in the Disputes section within 7 days of the chargeback notice. Late submissions are accepted by default in the customer's favour.</p>",
+      "tags": [
+        "chargeback",
+        "dispute"
+      ]
+    },
+    {
+      "id": 5007,
+      "folder_id": 14,
+      "title": "Enabling international card payments",
+      "html": "<p>Request international payments from Settings &gt; Payment Methods. You will need your website's refund policy and a description of what you sell. Approval takes 3-4 working days.</p>",
+      "tags": [
+        "international"
+      ]
+    },
+    {
+      "id": 5008,
+      "folder_id": 14,
+      "title": "KYC rejected: common reasons",
+      "html": "<p>The most common reason is an address mismatch between the business PAN and the address proof. Upload a document whose address exactly matches the PAN records, then resubmit.</p>",
+      "tags": [
+        "kyc"
+      ]
+    },
+    {
+      "id": 5009,
+      "folder_id": 15,
+      "title": "Webhook retries and duplicate events",
+      "html": "<p>If your endpoint does not return a 2xx within 5 seconds, we retry the webhook with backoff for up to 24 hours. Use the event ID to ignore duplicates, and verify the X-Signature header with your webhook secret.</p>",
+      "tags": [
+        "webhook"
+      ]
+    },
+    {
+      "id": 5010,
+      "folder_id": 15,
+      "title": "Test keys vs live keys",
+      "html": "<p>Test and live modes have separate API keys. A 401 after switching modes usually means test keys are still configured. Generate live keys from Settings &gt; API Keys after activation.</p>",
+      "tags": [
+        "api"
+      ]
+    },
+    {
+      "id": 5011,
+      "folder_id": 13,
+      "title": "Payout failure codes",
+      "html": "<p>INVALID_IFSC means the IFSC does not match the bank's records for that account. BENEFICIARY_ACCOUNT_CLOSED means the account is closed; the amount is returned to your balance within 2 working days.</p>",
+      "tags": [
+        "payout",
+        "refund"
+      ]
+    },
+    {
+      "id": 5012,
+      "folder_id": 13,
+      "title": "Changing your settlement bank account",
+      "html": "<p>Go to Settings &gt; Bank Account and upload a cancelled cheque for the new account. Changes are verified within 2 working days; settlements continue to the old account until then.</p>",
+      "tags": [
+        "settlement",
+        "account"
+      ]
+    },
+    {
+      "id": 5013,
+      "folder_id": 12,
+      "title": "Issuing a partial refund",
+      "html": "<p>Open the payment, choose Refund, and enter an amount lower than the captured amount. You can issue several partial refunds until the full amount is refunded.</p>",
+      "tags": [
+        "refund"
+      ]
+    },
+    {
+      "id": 5014,
+      "folder_id": 11,
+      "title": "Subscription cancellation options",
+      "html": "<p>Subscriptions can be cancelled immediately or at the end of the current billing cycle. If end-of-cycle is chosen, the next charge still happens once.</p>",
+      "tags": [
+        "subscription"
+      ]
+    },
+    {
+      "id": 5015,
+      "folder_id": 11,
+      "title": "Card testing attacks",
+      "html": "<p>Many small failed attempts from one card or IP usually indicate card testing. Enable rate limits on checkout and report the pattern to support so risk rules can block it.</p>",
+      "tags": [
+        "fraud"
+      ]
+    },
+    {
+      "id": 5016,
+      "folder_id": 11,
+      "title": "Payment link expiry",
+      "html": "<p>Payment links expire at the time set in expire_by. If expire_by is sent in milliseconds instead of a Unix timestamp in seconds, the link may expire much earlier than expected.</p>",
+      "tags": [
+        "payment-link"
+      ]
+    },
+    {
+      "id": 5017,
+      "folder_id": 14,
+      "title": "Downloading GST invoices",
+      "html": "<p>Monthly GST invoices for fees are available under Reports &gt; Invoices from the 5th of the following month.</p>",
+      "tags": [
+        "gst",
+        "invoice"
+      ]
+    },
+    {
+      "id": 5018,
+      "folder_id": 12,
+      "title": "रिफंड में कितना समय लगता है",
+      "html": "<p>हम 1 कार्य दिवस में रिफंड प्रोसेस करते हैं। इसके बाद बैंक UPI के लिए 3-5 और कार्ड व नेटबैंकिंग के लिए 5-7 कार्य दिवस लेते हैं।</p>",
+      "tags": [
+        "refund",
+        "hindi"
+      ]
+    },
+    {
+      "id": 5019,
+      "folder_id": 11,
+      "title": "पेमेंट फेल हुआ लेकिन पैसे कट गए",
+      "html": "<p>अगर ग्राहक के खाते से पैसे कट गए लेकिन भुगतान असफल दिखा रहा है, तो बैंक 5-7 कार्य दिवस में पैसे अपने आप वापस कर देता है। ट्रैक करने के लिए ग्राहक से UTR नंबर लें। रिफंड करने की ज़रूरत नहीं है।</p>",
+      "tags": [
+        "upi",
+        "payment-failure",
+        "hindi"
+      ]
+    },
+    {
+      "id": 5020,
+      "folder_id": 11,
+      "title": "Netbanking payment stuck in pending",
+      "html": "<p>Netbanking payments can stay pending for up to 30 minutes while the bank confirms. If it is still pending after that, the bank either confirms it or marks it failed within 3 hours; failed amounts are reversed by the bank.</p>",
+      "tags": [
+        "netbanking",
+        "pending"
+      ]
+    },
+    {
+      "id": 5021,
+      "folder_id": 11,
+      "title": "Why was a card payment declined?",
+      "html": "<p>Card declines come from the issuing bank: insufficient balance, incorrect CVV, card blocked for online use, or the bank's fraud check. Ask the customer to try another card or contact their bank. We cannot override a bank decline.</p>",
+      "tags": [
+        "card",
+        "decline"
+      ]
+    },
+    {
+      "id": 5022,
+      "folder_id": 11,
+      "title": "OTP or 3D Secure authentication failed",
+      "html": "<p>If the customer did not receive the OTP or entered it wrongly, the payment fails at authentication and no money is debited. They can retry the payment; repeated failures usually mean the bank's OTP service is delayed.</p>",
+      "tags": [
+        "card",
+        "otp"
+      ]
+    },
+    {
+      "id": 5023,
+      "folder_id": 11,
+      "title": "UPI payment declined by the customer's bank",
+      "html": "<p>UPI payments can be declined for exceeding the daily UPI limit, a wrong UPI PIN, or the customer's bank server being down. No money is debited for a declined UPI payment. Suggest retrying later or another method.</p>",
+      "tags": [
+        "upi",
+        "decline"
+      ]
+    },
+    {
+      "id": 5024,
+      "folder_id": 11,
+      "title": "UPI AutoPay mandates for subscriptions",
+      "html": "<p>Recurring UPI payments need the customer to approve an AutoPay mandate in their UPI app. Charges above ₹15,000 need the customer to approve each debit with their UPI PIN.</p>",
+      "tags": [
+        "upi",
+        "subscription"
+      ]
+    },
+    {
+      "id": 5025,
+      "folder_id": 11,
+      "title": "Payment captured but order not confirmed",
+      "html": "<p>If a payment is captured but your order shows unpaid, your server probably missed the payment.captured webhook. Check the payment status in the dashboard and mark the order paid; do not ask the customer to pay again.</p>",
+      "tags": [
+        "webhook",
+        "payment"
+      ]
+    },
+    {
+      "id": 5026,
+      "folder_id": 11,
+      "title": "Customer paid twice for the same order",
+      "html": "<p>Duplicate payments usually happen when a customer retries after a slow response. Refund the extra payment from the dashboard. To prevent it, create one order per checkout and check order status before allowing a retry.</p>",
+      "tags": [
+        "duplicate-charge",
+        "refund"
+      ]
+    },
+    {
+      "id": 5027,
+      "folder_id": 11,
+      "title": "Auto-capture vs manual capture",
+      "html": "<p>Authorized payments that are not captured within 5 days are automatically refunded to the customer. Turn on auto-capture in Settings to avoid this.</p>",
+      "tags": [
+        "capture"
+      ]
+    },
+    {
+      "id": 5028,
+      "folder_id": 12,
+      "title": "Refunds for international card payments",
+      "html": "<p>Refunds on international cards are processed in INR and converted by the customer's bank. They take 7-15 working days to appear, and the amount may differ slightly due to exchange rates.</p>",
+      "tags": [
+        "refund",
+        "international"
+      ]
+    },
+    {
+      "id": 5029,
+      "folder_id": 12,
+      "title": "Instant refunds",
+      "html": "<p>Instant refunds reach the customer within minutes for UPI and supported cards for an extra fee. Enable them per refund by choosing Instant in the refund dialog.</p>",
+      "tags": [
+        "refund",
+        "instant"
+      ]
+    },
+    {
+      "id": 5030,
+      "folder_id": 12,
+      "title": "Refund failed: what happens next",
+      "html": "<p>If a refund fails, for example because the customer's account is closed, the amount is credited back to your balance within 2 working days. You can then refund the customer by another method such as a bank transfer.</p>",
+      "tags": [
+        "refund"
+      ]
+    },
+    {
+      "id": 5031,
+      "folder_id": 12,
+      "title": "Can a refund be cancelled?",
+      "html": "<p>A refund cannot be cancelled once it is processed. If you refunded by mistake, contact the customer directly to recover the amount.</p>",
+      "tags": [
+        "refund"
+      ]
+    },
+    {
+      "id": 5032,
+      "folder_id": 12,
+      "title": "Refund not reflecting in the customer's account",
+      "html": "<p>If the refund is processed but the customer has not received it, share the ARN. Their bank can trace the credit with it. If more than 7 working days have passed after processing, raise a ticket with the ARN.</p>",
+      "tags": [
+        "refund",
+        "arn"
+      ]
+    },
+    {
+      "id": 5033,
+      "folder_id": 12,
+      "title": "Refunds on cancelled subscriptions",
+      "html": "<p>Cancelling a subscription stops future charges but does not refund past charges automatically. Issue a refund for any charge made after the customer asked to cancel.</p>",
+      "tags": [
+        "subscription",
+        "refund"
+      ]
+    },
+    {
+      "id": 5034,
+      "folder_id": 13,
+      "title": "Settlements on bank holidays",
+      "html": "<p>Settlements are not processed on bank holidays or Sundays. Payments captured before a holiday settle on the next working day after the usual T+2 cycle.</p>",
+      "tags": [
+        "settlement"
+      ]
+    },
+    {
+      "id": 5035,
+      "folder_id": 13,
+      "title": "Instant settlements",
+      "html": "<p>Instant settlements move captured funds to your bank account within minutes, for a fee of 0.1% per settlement. Enable them from Settings &gt; Settlements once your account is 3 months old.</p>",
+      "tags": [
+        "settlement",
+        "instant"
+      ]
+    },
+    {
+      "id": 5036,
+      "folder_id": 13,
+      "title": "Settlement on hold for risk review",
+      "html": "<p>Settlements may be put on hold when our risk team sees unusual activity, such as a sudden spike in volume or chargebacks. You will receive an email asking for documents; settlements resume once the review is complete.</p>",
+      "tags": [
+        "settlement",
+        "risk"
+      ]
+    },
+    {
+      "id": 5037,
+      "folder_id": 13,
+      "title": "Reading the settlement report",
+      "html": "<p>The settlement report lists every payment, refund, chargeback and fee in a settlement. If the CSV download is blank, the date range has no settlements; widen the range and try again.</p>",
+      "tags": [
+        "reports",
+        "settlement"
+      ]
+    },
+    {
+      "id": 5038,
+      "folder_id": 13,
+      "title": "Transaction fees and GST",
+      "html": "<p>Each successful payment is charged a transaction fee that depends on the method, plus 18% GST on the fee. Fees are deducted before settlement.</p>",
+      "tags": [
+        "fees",
+        "gst"
+      ]
+    },
+    {
+      "id": 5039,
+      "folder_id": 17,
+      "title": "Payout modes: IMPS, NEFT and UPI",
+      "html": "<p>Payouts can be sent by IMPS (instant, up to ₹5 lakh), NEFT (batch, within hours) or UPI (instant, up to ₹1 lakh). The mode affects speed and the fee.</p>",
+      "tags": [
+        "payout"
+      ]
+    },
+    {
+      "id": 5040,
+      "folder_id": 17,
+      "title": "Payout reversed after success",
+      "html": "<p>A payout can show success and later reverse if the beneficiary bank rejects it. The amount returns to your balance automatically, usually within 2 working days.</p>",
+      "tags": [
+        "payout"
+      ]
+    },
+    {
+      "id": 5041,
+      "folder_id": 17,
+      "title": "Adding and verifying a payout beneficiary",
+      "html": "<p>Add beneficiaries with account number and IFSC. Verify the account with a ₹1 penny-drop test before the first payout to avoid failures.</p>",
+      "tags": [
+        "payout",
+        "ifsc"
+      ]
+    },
+    {
+      "id": 5042,
+      "folder_id": 17,
+      "title": "Payout stuck in processing",
+      "html": "<p>Payouts can stay in processing if the beneficiary bank is slow. If a payout is in processing for more than 24 hours, contact support with the payout ID.</p>",
+      "tags": [
+        "payout"
+      ]
+    },
+    {
+      "id": 5043,
+      "folder_id": 14,
+      "title": "Two-factor login and OTP issues",
+      "html": "<p>If the login OTP does not arrive, check that the registered mobile number is correct and not on DND. You can also log in with the backup email OTP. Repeated failures may mean your telecom operator is delaying SMS.</p>",
+      "tags": [
+        "login",
+        "otp"
+      ]
+    },
+    {
+      "id": 5044,
+      "folder_id": 14,
+      "title": "Account suspension",
+      "html": "<p>Accounts are suspended when we detect policy violations, very high chargebacks or incomplete KYC. Suspension notices are sent by email. Reply to that email or contact support to start a review.</p>",
+      "tags": [
+        "account",
+        "suspension"
+      ]
+    },
+    {
+      "id": 5045,
+      "folder_id": 14,
+      "title": "Changing the business name or category",
+      "html": "<p>Business name and category changes need updated KYC documents and take 3-5 working days to approve.</p>",
+      "tags": [
+        "account",
+        "kyc"
+      ]
+    },
+    {
+      "id": 5046,
+      "folder_id": 14,
+      "title": "Adding team members to the dashboard",
+      "html": "<p>Owners can invite team members from Settings &gt; Team and assign roles such as Admin, Finance or Support. Each role sees only the data it needs.</p>",
+      "tags": [
+        "account"
+      ]
+    },
+    {
+      "id": 5047,
+      "folder_id": 14,
+      "title": "Documents needed for KYC",
+      "html": "<p>KYC needs a business PAN, an address proof matching the PAN, the owner's ID proof and a cancelled cheque of the business bank account.</p>",
+      "tags": [
+        "kyc"
+      ]
+    },
+    {
+      "id": 5048,
+      "folder_id": 15,
+      "title": "Webhook signature verification failing",
+      "html": "<p>Signature checks fail when the raw request body is modified before verification, for example by a JSON parser, or when the wrong webhook secret is used. Verify against the raw body with the secret for that webhook.</p>",
+      "tags": [
+        "webhook"
+      ]
+    },
+    {
+      "id": 5049,
+      "folder_id": 15,
+      "title": "Setting up webhooks",
+      "html": "<p>Add your endpoint URL in Settings &gt; Webhooks and choose events such as payment.captured and refund.processed. Your endpoint must be HTTPS and publicly reachable.</p>",
+      "tags": [
+        "webhook"
+      ]
+    },
+    {
+      "id": 5050,
+      "folder_id": 15,
+      "title": "API rate limits",
+      "html": "<p>The API allows a limited number of requests per second per account. Requests above the limit get HTTP 429; retry after the time in the Retry-After header.</p>",
+      "tags": [
+        "api"
+      ]
+    },
+    {
+      "id": 5051,
+      "folder_id": 15,
+      "title": "Rotating API keys",
+      "html": "<p>Generate a new key pair from Settings &gt; API Keys. The old key keeps working for 24 hours so you can update your servers without downtime.</p>",
+      "tags": [
+        "api"
+      ]
+    },
+    {
+      "id": 5052,
+      "folder_id": 18,
+      "title": "BAD_REQUEST_ERROR codes explained",
+      "html": "<p>BAD_REQUEST_ERROR means the request failed validation, for example an amount below the minimum of INR 1.00, a missing field, or a currency that is not enabled. The description field names the problem.</p>",
+      "tags": [
+        "api",
+        "checkout"
+      ]
+    },
+    {
+      "id": 5053,
+      "folder_id": 18,
+      "title": "GATEWAY_ERROR during checkout",
+      "html": "<p>GATEWAY_ERROR or 502 responses mean the bank or network timed out. Show the customer a retry option and do not mark the order failed until the payment status is final.</p>",
+      "tags": [
+        "checkout",
+        "outage"
+      ]
+    },
+    {
+      "id": 5054,
+      "folder_id": 18,
+      "title": "Checkout not loading on mobile",
+      "html": "<p>If checkout does not open on mobile, check that pop-ups are allowed in the in-app browser and that the checkout script is loaded over HTTPS.</p>",
+      "tags": [
+        "checkout"
+      ]
+    },
+    {
+      "id": 5055,
+      "folder_id": 16,
+      "title": "Creating a payment link",
+      "html": "<p>Create payment links from the dashboard or API with an amount, description and optional customer details. Share them by SMS, email or WhatsApp.</p>",
+      "tags": [
+        "payment-link"
+      ]
+    },
+    {
+      "id": 5056,
+      "folder_id": 16,
+      "title": "Partial payments on payment links",
+      "html": "<p>Enable partial payments when creating a link to let customers pay in parts. The link stays active until the full amount is paid or it expires.</p>",
+      "tags": [
+        "payment-link"
+      ]
+    },
+    {
+      "id": 5057,
+      "folder_id": 16,
+      "title": "Static vs dynamic QR codes",
+      "html": "<p>Static QR codes accept any amount and stay valid; dynamic QR codes are generated per order with a fixed amount. Payments to both appear in the QR Codes section of the dashboard within a few minutes.</p>",
+      "tags": [
+        "qr",
+        "upi"
+      ]
+    },
+    {
+      "id": 5058,
+      "folder_id": 11,
+      "title": "Disputes, retrievals and pre-arbitration",
+      "html": "<p>A retrieval request asks for information without debiting you; a chargeback debits the amount; pre-arbitration is the bank's second review after you contest. Respond to each before its deadline shown in the dashboard.</p>",
+      "tags": [
+        "dispute",
+        "chargeback"
+      ]
+    },
+    {
+      "id": 5059,
+      "folder_id": 11,
+      "title": "Chargeback fees and ratio limits",
+      "html": "<p>Each chargeback carries a fee, and a chargeback ratio above 1% of transactions can lead to a risk review of your account.</p>",
+      "tags": [
+        "chargeback",
+        "risk"
+      ]
+    },
+    {
+      "id": 5060,
+      "folder_id": 13,
+      "title": "Settlement holds after a refund spike",
+      "html": "<p>A sudden increase in refunds can reduce your next settlement, because refunds are deducted from settlements. If refunds exceed captured payments, the balance goes negative and is recovered from later settlements.</p>",
+      "tags": [
+        "settlement",
+        "refund"
+      ]
+    }
   ]
 }

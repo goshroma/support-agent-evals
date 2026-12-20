@@ -13,7 +13,7 @@ def store():
 def test_sizes(store):
     assert len(store.tickets) == 40
     assert len(store.contacts) == 15
-    assert len(store.articles) >= 18
+    assert len(store.articles) == 60
 
 
 def test_requesters_exist_or_are_null(store):

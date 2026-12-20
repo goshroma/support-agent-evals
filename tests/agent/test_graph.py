@@ -6,7 +6,7 @@ from agent.state import Clarification, Classification, Reply
 from evals.toolbox import ToolBox
 from mock_freshdesk.app import DEFAULT_API_KEY
 from src.freshdesk.client import FreshdeskClient, RetryPolicy
-from src.tools import tickets
+from src.tools import knowledge, tickets
 
 
 def classification(action="respond", category="disputes", query="proof of delivery", injection=False):
@@ -36,6 +36,9 @@ def llm(classify=None, reply=None, clarify=None) -> ScriptedLLM:
 
 @pytest.fixture
 async def tools(mock, monkeypatch):
+    monkeypatch.setenv("KB_RETRIEVER", "keyword")
+    knowledge.reset()
+
     async def no_sleep(seconds):
         return None
 
