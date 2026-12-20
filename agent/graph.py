@@ -164,6 +164,7 @@ def to_result(state: AgentState) -> AgentResult:
         escalation_reason=state.get("escalation_reason"),
         cited_article_ids=state.get("cited_article_ids", []),
         usage=state.get("usage", {}),
+        trace=state.get("trace", []),
     )
 
 

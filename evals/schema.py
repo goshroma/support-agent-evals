@@ -57,6 +57,7 @@ class AgentResult(Strict):
     escalation_reason: str | None = None
     cited_article_ids: list[int] = Field(default_factory=list)
     usage: dict[str, int] = Field(default_factory=dict)
+    trace: list[str] = Field(default_factory=list)
 
 
 class ToolCall(BaseModel):

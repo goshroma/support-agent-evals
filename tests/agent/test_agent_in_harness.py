@@ -45,5 +45,5 @@ async def test_agent_passes_cases_through_the_real_harness(mock_url):
 def test_ollama_agent_metadata_is_recorded_without_a_server():
     meta = run_metadata("agent.graph:ollama_agent", GOLDEN_PATH, ollama_agent)
     assert meta["model"].startswith("ollama/")
-    assert meta["prompt_version"] == "v1"
+    assert meta["prompt_version"] == "v2"
     assert meta["llm_settings"]["temperature"] == 0.0

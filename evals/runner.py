@@ -183,12 +183,15 @@ def render_markdown(meta: dict, metrics: dict, records: list[dict]) -> str:
     lines += ["", "## Pass rate by tag", "", "| Tag | Passed |", "|---|---|"]
     lines += [f"| {t} | {sum(v)}/{len(v)} |" for t, v in sorted(tags.items())]
     failed = [r for r in records if not r["outcome"]["passed"]]
-    lines += ["", "## Failed cases", "", "| Case | Category | Failed checks | Error |", "|---|---|---|---|"]
+    lines += ["", "## Failed cases", "", "| Case | Category | Failed checks | Path | Error |", "|---|---|---|---|---|"]
     for r in failed:
         checks = ", ".join(k for k, ok in r["outcome"]["checks"].items() if not ok)
-        lines.append(f"| {r['case_id']} | {r['outcome']['failure_category']} | {checks} | {r['error'] or ''} |")
+        path = " → ".join((r["result"] or {}).get("trace", []))
+        lines.append(
+            f"| {r['case_id']} | {r['outcome']['failure_category']} | {checks} | {path} | {r['error'] or ''} |"
+        )
     if not failed:
-        lines.append("| none | | | |")
+        lines.append("| none | | | | |")
     return "\n".join(lines) + "\n"
 
 
