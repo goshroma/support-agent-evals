@@ -13,11 +13,16 @@ RRF_K = 60
 CANDIDATES = 20
 
 
-def reciprocal_rank_fusion(rankings: list[list[int]], k: int = RRF_K) -> list[tuple[int, float]]:
+def reciprocal_rank_fusion(
+    rankings: list[list[int]], k: int = RRF_K, weights: list[float] | None = None
+) -> list[tuple[int, float]]:
+    weights = weights or [1.0] * len(rankings)
+    if len(weights) != len(rankings):
+        raise ValueError("one weight per ranking")
     scores: dict[int, float] = {}
-    for ranking in rankings:
+    for ranking, weight in zip(rankings, weights, strict=True):
         for rank, item in enumerate(ranking, start=1):
-            scores[item] = scores.get(item, 0.0) + 1.0 / (k + rank)
+            scores[item] = scores.get(item, 0.0) + weight / (k + rank)
     return sorted(scores.items(), key=lambda pair: (-pair[1], pair[0]))
 
 
@@ -46,6 +51,7 @@ class Retriever:
         method: Method = "hybrid",
         chunk_words: int | None = 80,
         rrf_k: int = RRF_K,
+        weights: tuple[float, float] = (1.0, 1.0),
     ):
         if method != "bm25" and embedder is None:
             raise ValueError(f"method {method!r} needs an embedder")
@@ -54,6 +60,7 @@ class Retriever:
         self.method = method
         self.chunk_words = chunk_words
         self.rrf_k = rrf_k
+        self.weights = weights
         self.chunks = chunk_articles(articles, chunk_words)
         self.bm25 = BM25([c.indexed_text for c in self.chunks])
         self.matrix: np.ndarray | None = None
@@ -62,7 +69,12 @@ class Retriever:
     def name(self) -> str:
         embedder = f"+{self.embedder.name}" if self.embedder and self.method != "bm25" else ""
         chunking = f"chunk{self.chunk_words}" if self.chunk_words else "whole"
-        return f"{self.method}{embedder}-{chunking}"
+        weighting = (
+            f"-w{self.weights[0]:g}:{self.weights[1]:g}"
+            if self.method == "hybrid" and self.weights != (1.0, 1.0)
+            else ""
+        )
+        return f"{self.method}{embedder}{weighting}-{chunking}"
 
     async def build(self) -> "Retriever":
         if self.embedder is not None and self.method != "bm25":
@@ -72,7 +84,7 @@ class Retriever:
     async def _vector_ranking(self, query: str) -> list[tuple[int, float]]:
         if self.matrix is None:
             raise RuntimeError("call build() before vector search")
-        query_vec = (await self.embedder.embed([query]))[0]
+        query_vec = (await self.embedder.embed([query], cache=False))[0]
         sims = self.matrix @ query_vec
         order = np.argsort(-sims, kind="stable")[:CANDIDATES]
         return [(int(i), float(sims[i])) for i in order]
@@ -87,7 +99,9 @@ class Retriever:
         else:
             lexical = self.bm25.search(query, CANDIDATES)
             semantic = await self._vector_ranking(query)
-            ranked = reciprocal_rank_fusion([[i for i, _ in lexical], [i for i, _ in semantic]], self.rrf_k)
+            ranked = reciprocal_rank_fusion(
+                [[i for i, _ in lexical], [i for i, _ in semantic]], self.rrf_k, list(self.weights)
+            )
             debug = {
                 "bm25": [self.chunks[i].article_id for i, _ in lexical[:k]],
                 "vector": [self.chunks[i].article_id for i, _ in semantic[:k]],

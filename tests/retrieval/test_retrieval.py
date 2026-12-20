@@ -146,3 +146,30 @@ def test_query_set_is_valid_and_covers_every_kind():
 async def test_retrieval_quality_floor(method, floor):
     result = await run_config(method, "hashing", 80, load_queries())
     assert result["summary"]["mrr"] >= floor
+
+
+def test_weighted_rrf_lets_the_stronger_ranker_win():
+    equal = reciprocal_rank_fusion([[1, 2], [2, 1]])
+    assert equal[0][1] == equal[1][1]
+    weighted = reciprocal_rank_fusion([[1, 2], [2, 1]], weights=[1.0, 2.0])
+    assert weighted[0][0] == 2
+    with pytest.raises(ValueError):
+        reciprocal_rank_fusion([[1]], weights=[1.0, 2.0])
+
+
+async def test_weighted_hybrid_name():
+    retriever = Retriever(seed_articles(), HashingEmbedder(), "hybrid", weights=(1.0, 3.0))
+    assert retriever.name == "hybrid+hashing-char35-4096-w1:3-chunk80"
+
+
+@respx.mock
+async def test_query_embeddings_skip_the_cache(tmp_path, monkeypatch):
+    monkeypatch.setattr("retrieval.embeddings.CACHE_DIR", tmp_path)
+    route = respx.post("http://ollama.test/api/embed").mock(
+        return_value=httpx.Response(200, json={"embeddings": [[1.0, 0.0]]})
+    )
+    embedder = OllamaEmbedder("bge-m3", base_url="http://ollama.test")
+    await embedder.embed(["q"], cache=False)
+    await embedder.embed(["q"], cache=False)
+    assert route.call_count == 2
+    assert not list(tmp_path.iterdir())

@@ -66,11 +66,17 @@ def summarize(rows: list[dict]) -> dict:
     }
 
 
-async def run_config(method: str, embedder_spec: str, chunk_words: int | None, queries: list[dict]) -> dict:
+async def run_config(
+    method: str,
+    embedder_spec: str,
+    chunk_words: int | None,
+    queries: list[dict],
+    weights: tuple[float, float] = (1.0, 1.0),
+) -> dict:
     embedder = make_embedder(embedder_spec) if method != "bm25" else None
     tracemalloc.start()
     started = time.perf_counter()
-    retriever = await Retriever(seed_articles(), embedder, method, chunk_words).build()
+    retriever = await Retriever(seed_articles(), embedder, method, chunk_words, weights=weights).build()
     build_ms = (time.perf_counter() - started) * 1000
     _, peak = tracemalloc.get_traced_memory()
     tracemalloc.stop()
@@ -108,13 +114,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--methods", default="bm25,vector,hybrid")
     parser.add_argument("--embedder", default="hashing", help="hashing or ollama:<model>")
     parser.add_argument("--chunk-words", default="80", help="comma-separated; 'whole' for one chunk per article")
+    parser.add_argument("--rrf-weights", default="1:1", help="bm25:vector weights for hybrid, comma-separated")
     parser.add_argument("--out", type=Path, default=REPORTS_DIR)
     args = parser.parse_args(argv)
 
     queries = load_queries()
     sizes = [None if s == "whole" else int(s) for s in args.chunk_words.split(",")]
-    configs = [(m, s) for s in sizes for m in args.methods.split(",")]
-    results = [asyncio.run(run_config(m, args.embedder, s, queries)) for m, s in configs]
+    weightings = [tuple(float(x) for x in w.split(":")) for w in args.rrf_weights.split(",")]
+    configs = []
+    for size in sizes:
+        for method in args.methods.split(","):
+            for weights in weightings if method == "hybrid" else [(1.0, 1.0)]:
+                configs.append((method, size, weights))
+    results = [asyncio.run(run_config(m, args.embedder, s, queries, w)) for m, s, w in configs]
     table = render(results)
     print(table)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")

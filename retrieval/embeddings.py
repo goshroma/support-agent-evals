@@ -19,7 +19,7 @@ class EmbeddingError(Exception):
 class Embedder(Protocol):
     name: str
 
-    async def embed(self, texts: list[str]) -> np.ndarray: ...
+    async def embed(self, texts: list[str], cache: bool = True) -> np.ndarray: ...
 
 
 def _unit_rows(matrix: np.ndarray) -> np.ndarray:
@@ -51,7 +51,7 @@ class HashingEmbedder:
             vec[h % self.dim] += 1.0 if (h >> 31) & 1 else -1.0
         return vec
 
-    async def embed(self, texts: list[str]) -> np.ndarray:
+    async def embed(self, texts: list[str], cache: bool = True) -> np.ndarray:
         return _unit_rows(np.stack([self._vector(t) for t in texts]))
 
 
@@ -80,7 +80,9 @@ class OllamaEmbedder:
         except (httpx.HTTPError, KeyError, ValueError) as exc:
             raise EmbeddingError(f"{self.name}: {type(exc).__name__}: {exc}") from exc
 
-    async def embed(self, texts: list[str]) -> np.ndarray:
+    async def embed(self, texts: list[str], cache: bool = True) -> np.ndarray:
+        if not cache:
+            return _unit_rows(np.asarray(await self._request(texts), dtype=np.float32))
         missing = [t for t in dict.fromkeys(texts) if self._key(t) not in self._cache]
         for start in range(0, len(missing), self.batch_size):
             batch = missing[start : start + self.batch_size]

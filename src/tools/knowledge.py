@@ -22,6 +22,7 @@ def settings() -> dict:
         "method": os.getenv("KB_RETRIEVER", "hybrid"),
         "embedder": os.getenv("KB_EMBEDDER", "hashing"),
         "chunk_words": None if chunk == "whole" else int(chunk),
+        "weights": tuple(float(x) for x in os.getenv("KB_RRF_WEIGHTS", "1:1").split(":")),
     }
 
 
@@ -31,7 +32,10 @@ def describe() -> str:
         return KEYWORD_RETRIEVER
     embedder = "" if s["method"] == "bm25" else f"+{s['embedder']}"
     chunking = f"chunk{s['chunk_words']}" if s["chunk_words"] else "whole"
-    return f"{s['method']}{embedder}-{chunking}"
+    weighting = (
+        f"-w{s['weights'][0]:g}:{s['weights'][1]:g}" if s["method"] == "hybrid" and s["weights"] != (1.0, 1.0) else ""
+    )
+    return f"{s['method']}{embedder}{weighting}-{chunking}"
 
 
 async def _retriever() -> Retriever:
@@ -42,7 +46,7 @@ async def _retriever() -> Retriever:
             s = settings()
             articles = [normalize_article(a) for a in await client.iter_all_articles()]
             embedder = make_embedder(s["embedder"]) if s["method"] != "bm25" else None
-            retriever = await Retriever(articles, embedder, s["method"], s["chunk_words"]).build()
+            retriever = await Retriever(articles, embedder, s["method"], s["chunk_words"], weights=s["weights"]).build()
             _index = (client, retriever)
         return _index[1]
 
