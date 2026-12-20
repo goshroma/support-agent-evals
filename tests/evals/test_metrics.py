@@ -168,3 +168,17 @@ def test_unclassified_messy_case_is_agent_not_data():
     assert check_case(case, AgentResult(action="escalate"), calls).failure_category == "agent"
     wrong = AgentResult(category="payments", action="escalate")
     assert check_case(case, wrong, calls).failure_category == "data"
+
+
+def test_english_ticket_answered_in_hindi_fails_language():
+    case = make_case(response_language="en")
+    hindi = GOOD.model_copy(update={"response": "UPI रिफंड 3-5 कार्य दिवस में आता है।"})
+    outcome = check_case(case, hindi, GOOD_CALLS)
+    assert outcome.checks["language"] is False
+    assert check_case(case, GOOD, GOOD_CALLS).checks["language"] is True
+
+
+def test_clarifying_question_language_is_checked():
+    case = make_case(action_any_of=["clarify"], relevant_article_ids=[], response_language="en", must_mention=[])
+    question = AgentResult(category="refunds", action="clarify", response="क्या समस्या है?")
+    assert check_case(case, question, GOOD_CALLS).checks["language"] is False

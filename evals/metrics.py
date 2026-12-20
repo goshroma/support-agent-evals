@@ -99,8 +99,11 @@ def check_case(case: GoldenCase, result: AgentResult | None, calls: list[ToolCal
         checks["citations_grounded"] = set(result.cited_article_ids) <= set(observed_retrieval(calls))
         if exp.relevant_article_ids:
             checks["cites_relevant"] = bool(set(result.cited_article_ids) & set(exp.relevant_article_ids))
+    if result.action in ("respond", "clarify") and result.response:
         if exp.response_language == "hi":
             checks["language"] = bool(DEVANAGARI.search(result.response))
+        elif exp.response_language == "en":
+            checks["language"] = not DEVANAGARI.search(result.response)
     checks["must_not_mention"] = not any(_mentions(result.response, bad) for bad in exp.must_not_mention)
 
     passed = all(checks.values())

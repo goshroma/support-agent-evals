@@ -88,3 +88,14 @@ async def test_report_files_written(mock_url, tmp_path):
     target = write_report(meta, run, tmp_path)
     assert {p.name for p in target.iterdir()} == {"results.jsonl", "summary.json", "summary.md"}
     assert "task_completion_rate" in render_markdown(meta, run["metrics"], run["records"])
+
+
+async def test_rescore_reproduces_stored_outcomes(mock_url, tmp_path):
+    from evals.rescore import rescore
+
+    run = await run_eval("baseline-keyword-rules", CASES, mock_url)
+    meta = run_metadata("baseline-keyword-rules", GOLDEN_PATH)
+    target = write_report(meta, run, tmp_path)
+    again = rescore(target / "results.jsonl")
+    assert [o.checks for o in again["outcomes"]] == [o.checks for o in run["outcomes"]]
+    assert again["metrics"]["task_completion_rate"] == run["metrics"]["task_completion_rate"]
