@@ -1,8 +1,14 @@
+import asyncio
 import logging
 
 from src.freshdesk.client import FreshdeskClient
 from src.freshdesk.exceptions import FreshdeskError
-from src.freshdesk.models import normalize_conversation, normalize_ticket
+from src.freshdesk.models import (
+    normalize_article,
+    normalize_contact,
+    normalize_conversation,
+    normalize_ticket,
+)
 
 logger = logging.getLogger("freshdesk.tools")
 
@@ -11,7 +17,7 @@ SEARCH_PAGE_SIZE = 30
 MAX_SEARCH_PAGE = 10
 MAX_QUERY_LENGTH = 512
 
-_client = None
+_client: FreshdeskClient | None = None
 
 
 def get_client() -> FreshdeskClient:
@@ -21,56 +27,109 @@ def get_client() -> FreshdeskClient:
     return _client
 
 
+async def close_client() -> None:
+    global _client
+    if _client is not None:
+        await _client.aclose()
+        _client = None
+
+
 def _invalid(message: str) -> dict:
-    return {"error": {"type": "InvalidInput", "message": message}}
+    return {"error": {"type": "InvalidInput", "message": message, "retryable": False}}
+
+
+def _error_body(exc: FreshdeskError) -> dict:
+    return {
+        "type": type(exc).__name__,
+        "message": str(exc),
+        "retryable": exc.retryable,
+        "status": exc.status,
+        "attempts": exc.attempts,
+    }
 
 
 def _failure(exc: FreshdeskError) -> dict:
-    logger.warning("Tool failed: %s", exc)
-    return {"error": {"type": type(exc).__name__, "message": str(exc)}}
+    logger.warning("Tool failed: %s: %s", type(exc).__name__, exc)
+    return {"error": _error_body(exc)}
 
 
-def list_tickets(page: int = 1, per_page: int = 20) -> dict:
+def _positive(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 1
+
+
+async def list_tickets(page: int = 1, per_page: int = 20) -> dict:
     """Browse recent support tickets, newest first, one page at a time.
 
     Use this to get an overview when no specific ticket ID or filter is known.
     Returns ticket summaries without descriptions. Call get_ticket for full
     detail on one ticket. per_page must be between 1 and 50.
     """
-    if page < 1:
+    if not _positive(page):
         return _invalid("page must be 1 or greater")
-    if not 1 <= per_page <= MAX_PER_PAGE:
+    if not _positive(per_page) or per_page > MAX_PER_PAGE:
         return _invalid(f"per_page must be between 1 and {MAX_PER_PAGE}")
-    logger.info("list_tickets page=%s per_page=%s", page, per_page)
     try:
-        raw = get_client().list_tickets(page=page, per_page=per_page)
+        result = await get_client().list_tickets(page=page, per_page=per_page)
     except FreshdeskError as exc:
         return _failure(exc)
     return {
-        "tickets": [normalize_ticket(t) for t in raw],
+        "tickets": [normalize_ticket(t, include_description=False) for t in result.items],
         "page": page,
-        "count": len(raw),
-        "has_more": len(raw) == per_page,
+        "count": len(result.items),
+        "has_more": result.has_next,
     }
 
 
-def get_ticket(ticket_id: int) -> dict:
+async def get_ticket(ticket_id: int) -> dict:
     """Get full details of one ticket, including its description, by exact ID.
 
     Use this when the ticket ID is already known, for example from
     list_tickets or search_tickets results.
     """
-    if ticket_id < 1:
+    if not _positive(ticket_id):
         return _invalid("ticket_id must be a positive integer")
-    logger.info("get_ticket ticket_id=%s", ticket_id)
     try:
-        raw = get_client().get_ticket(ticket_id)
+        raw = await get_client().get_ticket(ticket_id)
     except FreshdeskError as exc:
         return _failure(exc)
     return {"ticket": normalize_ticket(raw)}
 
 
-def search_tickets(query: str, page: int = 1) -> dict:
+async def get_ticket_context(ticket_id: int) -> dict:
+    """Get one ticket together with its requester and its conversation thread.
+
+    Use this as the first call when handling a specific ticket. The ticket and
+    the conversation are fetched in parallel. If only the conversation fails,
+    the ticket is still returned with a conversation_error field.
+    """
+    if not _positive(ticket_id):
+        return _invalid("ticket_id must be a positive integer")
+    client = get_client()
+    ticket_result, conv_result = await asyncio.gather(
+        client.get_ticket(ticket_id, include_requester=True),
+        client.list_conversations(ticket_id),
+        return_exceptions=True,
+    )
+    for result in (ticket_result, conv_result):
+        if isinstance(result, BaseException) and not isinstance(result, FreshdeskError):
+            raise result
+    if isinstance(ticket_result, FreshdeskError):
+        return _failure(ticket_result)
+    requester = ticket_result.get("requester")
+    context = {
+        "ticket": normalize_ticket(ticket_result),
+        "requester": normalize_contact(requester) if isinstance(requester, dict) else None,
+    }
+    if isinstance(conv_result, FreshdeskError):
+        logger.warning("Conversation fetch failed for ticket %s: %s", ticket_id, conv_result)
+        context["conversations"] = []
+        context["conversation_error"] = _error_body(conv_result)
+    else:
+        context["conversations"] = [normalize_conversation(c) for c in conv_result.items]
+    return context
+
+
+async def search_tickets(query: str, page: int = 1) -> dict:
     """Find tickets matching a Freshdesk field filter query.
 
     This is a field filter, NOT keyword search. It cannot match words in
@@ -81,22 +140,23 @@ def search_tickets(query: str, page: int = 1) -> dict:
     "priority:4 AND status:2", "tag:'refund'".
     Returns up to 30 ticket summaries per page, pages 1 to 10.
     """
-    query = query.strip()
+    query = (query or "").strip()
     if not query:
         return _invalid("query must not be empty")
     if len(query) > MAX_QUERY_LENGTH:
         return _invalid(f"query must be at most {MAX_QUERY_LENGTH} characters")
-    if not 1 <= page <= MAX_SEARCH_PAGE:
+    if '"' in query:
+        return _invalid("query must not contain double quotes; use single quotes for strings")
+    if not _positive(page) or page > MAX_SEARCH_PAGE:
         return _invalid(f"page must be between 1 and {MAX_SEARCH_PAGE}")
-    logger.info("search_tickets query=%r page=%s", query, page)
     try:
-        raw = get_client().search_tickets(query, page=page)
+        raw = await get_client().search_tickets(query, page=page)
     except FreshdeskError as exc:
         return _failure(exc)
-    results = raw.get("results", [])
-    total = raw.get("total", len(results))
+    results = raw["results"]
+    total = raw.get("total") if isinstance(raw.get("total"), int) else len(results)
     return {
-        "tickets": [normalize_ticket(t) for t in results],
+        "tickets": [normalize_ticket(t, include_description=False) for t in results],
         "page": page,
         "count": len(results),
         "total": total,
@@ -104,24 +164,50 @@ def search_tickets(query: str, page: int = 1) -> dict:
     }
 
 
-def list_conversations(ticket_id: int, page: int = 1) -> dict:
+async def list_conversations(ticket_id: int, page: int = 1) -> dict:
     """Get the replies and notes on one ticket, by ticket ID.
 
     Use this when the ticket description alone is not enough and you need
     the back-and-forth between the customer and support agents.
     """
-    if ticket_id < 1:
+    if not _positive(ticket_id):
         return _invalid("ticket_id must be a positive integer")
-    if page < 1:
+    if not _positive(page):
         return _invalid("page must be 1 or greater")
-    logger.info("list_conversations ticket_id=%s page=%s", ticket_id, page)
     try:
-        raw = get_client().list_conversations(ticket_id, page=page)
+        result = await get_client().list_conversations(ticket_id, page=page)
     except FreshdeskError as exc:
         return _failure(exc)
     return {
         "ticket_id": ticket_id,
-        "conversations": [normalize_conversation(c) for c in raw],
+        "conversations": [normalize_conversation(c) for c in result.items],
         "page": page,
-        "count": len(raw),
+        "count": len(result.items),
+        "has_more": result.has_next,
     }
+
+
+async def get_contact(contact_id: int) -> dict:
+    """Get a requester's name, email, phone and language by contact ID.
+
+    Use the requester_id from a ticket. Returns contact details only, no
+    ticket history.
+    """
+    if not _positive(contact_id):
+        return _invalid("contact_id must be a positive integer")
+    try:
+        raw = await get_client().get_contact(contact_id)
+    except FreshdeskError as exc:
+        return _failure(exc)
+    return {"contact": normalize_contact(raw)}
+
+
+async def get_article(article_id: int) -> dict:
+    """Get one help-centre article by ID, including its full text."""
+    if not _positive(article_id):
+        return _invalid("article_id must be a positive integer")
+    try:
+        raw = await get_client().get_article(article_id)
+    except FreshdeskError as exc:
+        return _failure(exc)
+    return {"article": normalize_article(raw)}
