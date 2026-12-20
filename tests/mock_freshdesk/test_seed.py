@@ -11,7 +11,7 @@ def store():
 
 
 def test_sizes(store):
-    assert len(store.tickets) == 40
+    assert len(store.tickets) == 56
     assert len(store.contacts) == 15
     assert len(store.articles) == 60
 

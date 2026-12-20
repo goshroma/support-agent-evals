@@ -1,3 +1,5 @@
+import pytest
+
 from evals.runner import GOLDEN_PATH, load_golden, render_markdown, run_eval, run_metadata, write_report
 from evals.schema import AgentResult
 from evals.toolbox import DEFAULT_TOOLS, ToolBox
@@ -45,6 +47,17 @@ async def crasher(task: dict, tools: ToolBox) -> AgentResult:
 
 async def wrong_type(task: dict, tools: ToolBox):
     return {"action": "respond"}
+
+
+async def test_heldout_oracle_scores_perfectly(mock_url):
+    from evals.runner import HELDOUT_PATH
+
+    heldout = load_golden(HELDOUT_PATH)
+    for case in heldout:
+        BY_TICKET.setdefault(case.ticket_id, []).append(case)
+    run = await run_eval(oracle, heldout, mock_url, oracle_toolbox)
+    failed = {o.case_id: o.checks for o in run["outcomes"] if not o.passed}
+    assert failed == {}
 
 
 async def test_oracle_scores_perfectly_so_no_case_is_impossible(mock_url):
@@ -99,3 +112,23 @@ async def test_rescore_reproduces_stored_outcomes(mock_url, tmp_path):
     again = rescore(target / "results.jsonl")
     assert [o.checks for o in again["outcomes"]] == [o.checks for o in run["outcomes"]]
     assert again["metrics"]["task_completion_rate"] == run["metrics"]["task_completion_rate"]
+
+
+def test_summarize_repeats_reports_spread_and_flaky_cases():
+    from evals.metrics import CaseOutcome
+    from evals.repeats import render_repeats, summarize_repeats
+
+    def run(rate, passed):
+        outcomes = [CaseOutcome(cid, ok, {}, None, None) for cid, ok in passed.items()]
+        return {"metrics": {"task_completion_rate": rate, "mrr": None}, "outcomes": outcomes}
+
+    runs = [run(0.5, {"A": True, "B": False}), run(1.0, {"A": True, "B": True}), run(0.5, {"A": True, "B": False})]
+    summary = summarize_repeats(runs)
+    tcr = summary["metrics"]["task_completion_rate"]
+    assert tcr["mean"] == pytest.approx(2 / 3) and tcr["min"] == 0.5 and tcr["max"] == 1.0
+    assert tcr["std"] == pytest.approx(0.2887, abs=1e-3)
+    assert "mrr" not in summary["metrics"]
+    assert summary["flaky"] == {"B": 1}
+    assert summary["always_fail"] == []
+    text = render_repeats({"agent": "x", "dataset": "d", "retriever": "r"}, summary)
+    assert "B (1/3)" in text

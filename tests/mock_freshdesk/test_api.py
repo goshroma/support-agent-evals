@@ -21,22 +21,22 @@ def test_writes_are_refused(mock):
 
 def test_list_hides_descriptions_and_is_newest_first(mock):
     tickets = mock.get("/tickets", params={"per_page": 100}).json()
-    assert len(tickets) == 40
+    assert len(tickets) == 56
     assert all("description" not in t for t in tickets)
     assert tickets[0]["id"] == 132
 
 
 def test_list_pagination_link_header(mock):
-    first = mock.get("/tickets", params={"per_page": 15})
+    first = mock.get("/tickets", params={"per_page": 20})
     match = re.match(r'<(.+)>; rel="next"', first.headers["link"])
     second = mock.http.get(match.group(1))
-    third = mock.get("/tickets", params={"page": 3, "per_page": 15})
+    third = mock.get("/tickets", params={"page": 3, "per_page": 20})
     assert "page=2" in match.group(1)
-    assert len(first.json()) == len(second.json()) == 15
-    assert len(third.json()) == 10
+    assert len(first.json()) == len(second.json()) == 20
+    assert len(third.json()) == 16
     assert "link" not in third.headers
     ids = [t["id"] for t in first.json() + second.json() + third.json()]
-    assert len(set(ids)) == 40
+    assert len(set(ids)) == 56
 
 
 def test_page_past_the_end_is_empty(mock):

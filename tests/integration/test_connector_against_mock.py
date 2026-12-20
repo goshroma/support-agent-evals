@@ -49,7 +49,7 @@ async def test_list_pagination_end_to_end(connector):
 
 
 async def test_has_more_false_on_exactly_full_last_page(connector):
-    assert (await tickets.list_tickets(page=2, per_page=20))["has_more"] is False
+    assert (await tickets.list_tickets(page=2, per_page=28))["has_more"] is False
 
 
 async def test_search_end_to_end(connector):

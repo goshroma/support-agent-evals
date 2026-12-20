@@ -84,3 +84,14 @@ VALID = {"id": "X1", "ticket_id": 101, "expected": {"category": "payments", "act
 def test_invalid_datasets_fail_loudly(tmp_path, rows, message):
     with pytest.raises(GoldenDatasetError, match=message):
         load_golden(_write(tmp_path, rows))
+
+
+def test_heldout_set_uses_only_unseen_tickets():
+    from evals.runner import HELDOUT_PATH
+
+    heldout = load_golden(HELDOUT_PATH)
+    golden_tickets = {c.ticket_id for c in load_golden()}
+    assert len(heldout) >= 15
+    assert all(c.id.startswith("H") for c in heldout)
+    assert not {c.ticket_id for c in heldout} & golden_tickets
+    assert all("heldout" in c.tags for c in heldout)

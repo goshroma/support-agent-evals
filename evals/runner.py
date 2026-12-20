@@ -15,6 +15,7 @@ import httpx
 
 from evals.baselines import AGENTS
 from evals.metrics import CaseOutcome, aggregate, check_case
+from evals.repeats import render_repeats, summarize_repeats
 from evals.schema import AgentResult, GoldenCase
 from evals.toolbox import ToolBox
 from mock_freshdesk.app import DEFAULT_API_KEY
@@ -24,6 +25,7 @@ from src.freshdesk.client import FreshdeskClient, RetryPolicy
 from src.tools import knowledge, tickets
 
 GOLDEN_PATH = Path(__file__).parent / "golden.jsonl"
+HELDOUT_PATH = Path(__file__).parent / "heldout.jsonl"
 REPORTS_DIR = Path(__file__).parent / "reports"
 EVAL_POLICY = RetryPolicy(max_retries=2, base_backoff=0.1, max_wait=5.0, deadline=20.0)
 EVAL_TIMEOUT_S = 2.0
@@ -215,6 +217,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--golden", type=Path, default=GOLDEN_PATH)
     parser.add_argument("--cases", help="comma-separated case ids to run")
     parser.add_argument("--out", type=Path, default=REPORTS_DIR)
+    parser.add_argument(
+        "--repeat", type=int, default=1, help="run the whole dataset N times and report mean and spread"
+    )
     args = parser.parse_args(argv)
 
     cases = load_golden(args.golden)
@@ -224,13 +229,28 @@ def main(argv: list[str] | None = None) -> int:
         if missing := wanted - {c.id for c in cases}:
             raise SystemExit(f"unknown case ids: {sorted(missing)}")
     agent = resolve_agent(args.agent)
-    meta = run_metadata(args.agent, args.golden, agent)
+    runs, errors = [], 0
     with running_mock() as url:
-        run = asyncio.run(run_eval(agent, cases, url))
-    target = write_report(meta, run, args.out)
-    print((target / "summary.md").read_text(encoding="utf-8"))
-    print(f"Report: {target}")
-    return 1 if run["metrics"]["errors"] else 0
+        for index in range(args.repeat):
+            meta = run_metadata(args.agent, args.golden, agent)
+            if args.repeat > 1:
+                meta["run_id"] += f"-r{index + 1}"
+            run = asyncio.run(run_eval(agent, cases, url))
+            target = write_report(meta, run, args.out)
+            errors += run["metrics"]["errors"]
+            runs.append(run)
+            print((target / "summary.md").read_text(encoding="utf-8"))
+            print(f"Report: {target}")
+    if args.repeat > 1:
+        summary = summarize_repeats(runs)
+        text = render_repeats(meta, summary)
+        target = args.out / f"{meta['run_id'].rsplit('-r', 1)[0]}-x{args.repeat}"
+        target.mkdir(parents=True, exist_ok=True)
+        (target / "summary.md").write_text(text, encoding="utf-8")
+        (target / "summary.json").write_text(json.dumps({"meta": meta, **summary}, indent=2), encoding="utf-8")
+        print(text)
+        print(f"Repeat report: {target}")
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":
