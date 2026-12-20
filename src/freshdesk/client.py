@@ -223,6 +223,10 @@ class FreshdeskClient:
         payload, _ = await self._json(f"/solutions/articles/{article_id}", None, dict)
         return payload
 
+    async def search_solutions(self, term: str) -> list[dict]:
+        payload, _ = await self._json("/search/solutions", {"term": term}, list)
+        return payload
+
     async def list_categories(self) -> list[dict]:
         payload, _ = await self._json("/solutions/categories", None, list)
         return payload

@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from mcp.server.fastmcp import FastMCP
 
-from src.tools import tickets
+from src.tools import knowledge, tickets
 
 logging.basicConfig(
     level=logging.INFO,
@@ -29,6 +29,7 @@ for tool in (
     tickets.list_conversations,
     tickets.get_contact,
     tickets.get_article,
+    knowledge.search_kb,
 ):
     mcp.tool()(tool)
 

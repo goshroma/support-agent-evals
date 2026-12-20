@@ -1,34 +1,14 @@
-import socket
-import threading
-import time
-
 import httpx
 import pytest
-import uvicorn
 
-from mock_freshdesk.app import DEFAULT_API_KEY, create_app
-
-
-def _free_port() -> int:
-    with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
-        return sock.getsockname()[1]
+from mock_freshdesk.app import DEFAULT_API_KEY
+from mock_freshdesk.server import running_mock
 
 
 @pytest.fixture(scope="session")
 def mock_url():
-    port = _free_port()
-    server = uvicorn.Server(uvicorn.Config(create_app(), host="127.0.0.1", port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    deadline = time.monotonic() + 10
-    while not server.started:
-        if time.monotonic() > deadline:
-            raise RuntimeError("mock Freshdesk did not start")
-        time.sleep(0.02)
-    yield f"http://127.0.0.1:{port}"
-    server.should_exit = True
-    thread.join(timeout=5)
+    with running_mock() as url:
+        yield url
 
 
 class MockFreshdesk:
