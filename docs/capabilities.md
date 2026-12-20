@@ -1,6 +1,6 @@
 # Agent capabilities
 
-This connector gives an AI agent read-only access to Freshdesk tickets through four MCP tools. This document states what an agent using it can and cannot do.
+This connector gives an AI agent read-only access to Freshdesk tickets through seven MCP tools. This document states what an agent using it can and cannot do.
 
 ## The agent can
 
@@ -8,6 +8,9 @@ This connector gives an AI agent read-only access to Freshdesk tickets through f
 - **Get a ticket by ID.** Retrieve one ticket with its description (`get_ticket`).
 - **Search tickets by field.** Filter on fields such as status, priority, tag and type, combined with AND / OR (`search_tickets`). Up to 30 results per page, pages 1 to 10.
 - **Read ticket conversations.** Retrieve the replies and notes on a ticket, including private notes (`list_conversations`).
+- **Get a ticket with its context in one call.** Ticket, requester and conversation thread, with the ticket and thread fetched in parallel (`get_ticket_context`). If only the thread fails, the ticket is still returned with a `conversation_error`.
+- **Look up a requester.** Name, email, phone and language (`get_contact`).
+- **Read a help-centre article.** Title and full text by ID (`get_article`).
 - **Reason over what it retrieved.** Summarize issues, group tickets into themes, identify what is unresolved or urgent, and recommend next steps for a human to take.
 
 ## The agent cannot
@@ -18,7 +21,7 @@ This connector gives an AI agent read-only access to Freshdesk tickets through f
 - Change any Freshdesk configuration.
 - Issue refunds or take any action in a payment system. It can recommend an action; it cannot perform one.
 - Search by keyword inside ticket subjects or descriptions. Freshdesk's search endpoint filters on fields only.
-- Look up a customer's name or email. Tickets expose `requester_id` only.
+- See a requester's ticket history or anything beyond basic contact details.
 - Retrieve an unbounded amount of data in one call. Every tool returns one bounded page.
 - See or use the Freshdesk API key. Credentials stay inside the connector process.
 - Access anything the configured Freshdesk credentials cannot access. Freshdesk's own permissions still apply.
@@ -35,4 +38,10 @@ The read-only boundary is enforced in code, not by instruction. The HTTP client 
 
 ## Failure behaviour
 
-When something fails, the tool returns a structured error with a type and a short message, for example `NotFoundError`, `AuthenticationError`, `RateLimitError` or `InvalidInput`. Rate limits and server errors are retried up to three times before an error is returned. The agent is expected to report the failure to the user and not invent data.
+When something fails, the tool returns a structured error instead of raising:
+
+```json
+{"error": {"type": "RateLimitError", "message": "...", "retryable": true, "status": 429, "attempts": 3}}
+```
+
+`retryable` tells the agent whether trying again later could help. HTTP 429, 5xx, timeouts and connection errors are retried inside the connector up to 2 times, with exponential backoff and jitter, honouring `Retry-After` (seconds or HTTP date), within a 20-second deadline per call. 400, 401, 403 and 404 fail immediately. A body that is not valid JSON (`MalformedResponseError`) or has the wrong structure (`UnexpectedResponseError`) is not retried. The agent is expected to report the failure, or escalate, and not invent data.
