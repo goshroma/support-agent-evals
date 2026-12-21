@@ -128,6 +128,22 @@ On real runs it flagged 6 of 24 replies. Checked by hand, 3 were real hallucinat
 - **Mock-first testing.** Each connector bug was first reproduced as a strict `xfail` test against the mock, then fixed; six were fixed in the move to async.
 - **Replay only what's non-deterministic.** CI replays recorded LLM responses and embeddings, while the graph, connector, retries and fault handling run live. A code change is tested against real model behaviour without a model in CI.
 
+## Trade-offs
+
+| Decision | Alternative | Why this one | What it costs |
+|---|---|---|---|
+| Workflow graph (fixed nodes and edges) | ReAct agent that picks tools freely | Every path is testable, and failures are easy to attribute | Can't handle a ticket that needs a tool sequence nobody designed |
+| Local `qwen3:8b` | A large hosted model | No API cost, no ticket data leaves the machine, CI needs no keys | Classifier output sometimes can't be parsed, replies drift into the wrong language, injection detection missed a new phrasing, and each ticket takes about 11 s |
+| Escalate whenever unsure | Attempt an answer anyway | A wrong answer to a merchant costs more than a delayed one | Held-out escalation precision is 0.556, so humans handle many tickets the agent could have answered |
+| Two retry layers with separate budgets | Retry only in the connector, or only in the agent | Survives short outages without multiplying requests | Up to 6 HTTP attempts and about 20 s of extra latency before escalating during an outage |
+| Hybrid 1:1 retrieval kept for the agent runs | Switch to vector-only, which measured best | The language guard stayed the only variable between versions | Leaves about 0.08 retrieval MRR unused until vector-only is tested in the agent |
+| Exact numpy vector search | Chroma, FAISS or pgvector | 60 chunks need no extra infrastructure, and results are exact | No persistence, metadata filtering or scaling; a real KB would need a vector store |
+| Script check for reply language | A language-identification model | Deterministic, instant, no extra dependency | Can't tell English from Hinglish (both Latin script); only catches Devanagari vs Latin mismatches |
+| Deterministic pass/fail, LLM judge reported separately | Let the judge decide pass/fail | Pass/fail is reproducible and doesn't depend on a model that measured 83% agreement | Subtle invented claims can pass the deterministic checks, and judge flags need a human to review (50% precision on real replies) |
+| Replay only LLM calls and embeddings | Replay nothing (live model in CI), or mock everything | CI tests real code paths, offline, in seconds | Can't catch a model or prompt behaving differently; any prompt change means re-recording the cassette |
+| Mock Freshdesk backend | Test against a real Freshdesk account | Faults on demand, no trial expiry, deterministic CI | The mock can drift from real API behaviour (no 30-day list filter or indexing delay) |
+| Small, hand-labelled eval sets (26 + 16) | Large synthetic or auto-labelled sets | Every expectation is checked by hand and traceable to a case ID | A spread of ±3–4 points between runs; only large differences are meaningful |
+
 ## CI
 
 GitHub Actions on every push and pull request:
