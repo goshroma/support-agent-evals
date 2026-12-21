@@ -4,7 +4,7 @@
 
 A LangGraph support agent that triages Freshdesk tickets through an MCP connector, answers from a help-centre knowledge base using hybrid retrieval, and escalates to a human when tools fail or no source answers the question. It runs fully locally on an Apple M4 (`qwen3:8b` and `bge-m3` through Ollama).
 
-The evaluation harness was built **before** the agent, and every change was measured against it. CI replays a recorded run of the real agent and fails the build if any score regresses.
+The evaluation harness was built **before** the agent and every change was measured against it. CI replays a recorded run of the real agent and fails the build if any score regresses.
 
 This project grew out of my Razorpay take-home, a read-only Freshdesk MCP connector. The original commits are the first five in this history.
 
