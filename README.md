@@ -41,7 +41,7 @@ Final version, mean of 3 runs:
 
 Latency is local inference on an M4 with 24 GB. The two p95 values match only after rounding; the per-ticket cap is 120 s, so neither is a timeout.
 
-**Hallucinations, human-verified:** 3 of the 24 replies sent in one golden and one held-out run contained an unsupported claim (12.5%). The other 18 of the 42 tickets got no written answer to check: they were escalated, flagged as spam, or given a clarifying question. One was a Hindi reply that inverted an article's meaning; one was an invented fact on a prompt-injection ticket; one repeated an article that didn't apply. See [LLM judge](#llm-judge) for how these were found and why the judge's own scores aren't reported alone.
+**Hallucinations, human-verified:** 3 of the 24 replies sent in one golden and one held-out run contained an unsupported claim (12.5%). One was a Hindi reply that inverted an article's meaning; one was an invented fact on a prompt-injection ticket; one repeated an article that didn't apply. The other 18 of the 42 tickets got no written answer to check: they were escalated, flagged as spam, or given a clarifying question. See [LLM judge](#llm-judge) for how these were found and why the judge's own scores aren't reported alone.
 
 ### Retrieval
 
