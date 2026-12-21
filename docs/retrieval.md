@@ -56,7 +56,19 @@ What this shows:
 - **The hashing "vector" is not semantic.** It helps with typos and little else, so hybrid with it is roughly a tie with BM25. A real embedding model is the next variable to measure.
 - **Chunk size made no difference here,** because most articles are under 80 words.
 
-The bge-m3 results get added here once they're measured.
+### Measured with bge-m3 through Ollama (20 Dec 2026)
+
+| Config | MRR | Exact | Paraphrase | Typo | Hindi | Hinglish | Similar |
+|---|---|---|---|---|---|---|---|
+| bm25 | 0.715 | 1.000 | 0.382 | 0.840 | 0.500 | 0.688 | 1.000 |
+| vector (bge-m3) | **0.921** | 1.000 | **0.864** | 1.000 | **1.000** | 0.625 | 1.000 |
+| hybrid 1:1 | 0.844 | 1.000 | 0.597 | 1.000 | 0.875 | **0.750** | 1.000 |
+| hybrid 1:2 | 0.853* | 1.000 | 0.629 | 1.000 | 0.875 | **0.750** | 1.000 |
+| hybrid 1:3 | 0.860* | 1.000 | 0.652 | 1.000 | 0.875 | **0.750** | 1.000 |
+
+\*Computed from the per-type MRRs and the query counts per type.
+
+A real multilingual embedder fixes exactly what the lexical methods couldn't: paraphrases (0.38 → 0.86) and Hindi queries for English-only articles (0.50 → 1.00). Fusing BM25 back in lowers the overall score even when vectors get 3× the weight, because BM25 is much weaker here. Hybrid only wins on Hinglish. Chunk sizes of 40 and 80 words and whole-article chunks gave the same results, since most articles are short.
 
 ### Quality floor in CI
 
