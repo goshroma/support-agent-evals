@@ -41,7 +41,7 @@ Final version, mean of 3 runs:
 
 Latency is local inference on an M4 with 24 GB. The two p95 values match only after rounding; the per-ticket cap is 120 s, so neither is a timeout.
 
-**Hallucinations, human-verified:** 3 of the 24 replies sent in one golden and one held-out run contained an unsupported claim (12.5%). One was a Hindi reply that inverted an article's meaning; one was an invented fact on a prompt-injection ticket; one repeated an article that didn't apply. The other 18 of the 42 tickets got no written answer to check: they were escalated, flagged as spam, or given a clarifying question. See [LLM judge](#llm-judge) for how these were found and why the judge's own scores aren't reported alone.
+**Hallucinations: at least 3 of 24 written replies (12.5%).** Only 24 of the 42 tickets in one golden and one held-out run got a written answer (14 of 26 golden, 10 of 16 held-out); the other 18 were escalated, flagged as spam or given a clarifying question, so there was no answer to check. The LLM judge flagged 6 of the 24, and checking those by hand confirmed 3: a Hindi reply that inverted an article's meaning, an invented fact on a prompt-injection ticket, and a repeated article that didn't apply. The 18 unflagged replies were not checked by hand, and the judge missed 1 of 6 planted hallucinations in calibration, so 3/24 is a lower bound. See [LLM judge](#llm-judge).
 
 ### Retrieval
 
@@ -117,7 +117,7 @@ A judge model lists every claim in a reply that isn't supported by the ticket or
 
 Without thinking mode, the judge approved almost everything and would have reported near-perfect groundedness. With thinking mode it qualifies, but it is weak on Hindi and code-mixed text: its one miss was a Hindi reply, and its one false alarm was a correct Hinglish reply.
 
-On real runs it flagged 6 of 24 replies. Checked by hand, 3 were real hallucinations and 3 were false alarms (claims that were actually in the ticket or article). So the judge is used to **surface candidates for review**, and the headline groundedness figure (3/24) is the human-verified one. The judge never affects the deterministic pass/fail.
+On real runs it flagged 6 of 24 replies. Checked by hand, 3 were real hallucinations and 3 were false alarms (claims that were actually in the ticket or article). So the judge is used to **surface candidates for review**. The headline figure (at least 3/24) counts only the flagged replies confirmed by hand; unflagged replies weren't hand-checked. The judge never affects the deterministic pass/fail.
 
 ## Design decisions
 
