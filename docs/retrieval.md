@@ -60,13 +60,13 @@ What this shows:
 
 | Config | MRR | Exact | Paraphrase | Typo | Hindi | Hinglish | Similar |
 |---|---|---|---|---|---|---|---|
-| bm25 | 0.715 | 1.000 | 0.382 | 0.840 | 0.500 | 0.688 | 1.000 |
+| bm25 | 0.714 | 1.000 | 0.382 | 0.840 | 0.500 | 0.688 | 1.000 |
 | vector (bge-m3) | **0.921** | 1.000 | **0.864** | 1.000 | **1.000** | 0.625 | 1.000 |
 | hybrid 1:1 | 0.844 | 1.000 | 0.597 | 1.000 | 0.875 | **0.750** | 1.000 |
 | hybrid 1:2 | 0.853* | 1.000 | 0.629 | 1.000 | 0.875 | **0.750** | 1.000 |
 | hybrid 1:3 | 0.860* | 1.000 | 0.652 | 1.000 | 0.875 | **0.750** | 1.000 |
 
-\*Computed from the per-type MRRs and the query counts per type.
+\*Computed from the per-type MRRs and the number of queries of each type, because that run's overall table wasn't saved. The other rows were measured directly, and the same computation reproduces them within 0.001.
 
 A real multilingual embedder fixes exactly what the lexical methods couldn't: paraphrases (0.38 → 0.86) and Hindi queries for English-only articles (0.50 → 1.00). Fusing BM25 back in lowers the overall score even when vectors get 3× the weight, because BM25 is much weaker here. Hybrid only wins on Hinglish. Chunk sizes of 40 and 80 words and whole-article chunks gave the same results, since most articles are short.
 

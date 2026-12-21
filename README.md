@@ -4,13 +4,13 @@
 
 A LangGraph support agent that triages Freshdesk tickets through an MCP connector, answers from a help-centre knowledge base using hybrid retrieval, and escalates to a human when tools fail or no source answers the question. It runs fully locally on an Apple M4 (`qwen3:8b` and `bge-m3` through Ollama).
 
-The evaluation harness was built **before** the agent and every change was measured against it. CI replays a recorded run of the real agent and fails the build if any score regresses.
+The evaluation harness was built **before** the agent, and every change was measured against it. CI replays a recorded run of the real agent and fails the build if any score regresses.
 
 This project grew out of my Razorpay take-home, a read-only Freshdesk MCP connector. The original commits are the first five in this history.
 
 ## Results
 
-**77.1% ± 3.6 task completion on 16 unseen tickets** (3 runs). On the 26-case set the prompts were tuned against, it scores 85.9% ± 2.2. The roughly 9-point gap between the two is the measured cost of tuning on one set.
+**77.1% ± 3.6 task completion on 16 unseen tickets** (3 runs). On the 26-case set the prompts were tuned against, it scores 85.9% ± 2.2. The roughly 9-point gap most likely reflects overfitting to the golden set, though with only 16 held-out tickets, part of it could be that those tickets are simply harder.
 
 | Version | Change | Golden set (26, tuned on) | Held-out (16, unseen) |
 |---|---|---|---|
@@ -20,6 +20,8 @@ This project grew out of my Razorpay take-home, a read-only Freshdesk MCP connec
 | v2 + RAG | hybrid retrieval with bge-m3 | 57.7%* | |
 | v3 | reply language passed from the classifier; ban on invented causes | 76.9% | |
 | **v3 + language guard** | reply script checked in code, one repair retry | **85.9% ± 2.2** (3 runs) | **77.1% ± 3.6** (3 runs) |
+
+v1 scored below the keyword baseline because it over-escalated. It classified every ticket correctly, but chose to escalate nearly every answerable question, so `search_kb` never ran (27 tool calls for 26 tickets). v2's prompt made answering the default.
 
 \*Originally scored 65.4%. Reading the failures showed English tickets being answered in Hindi and still passing, because the required phrases appeared inside the Hindi text. Adding a language check lowered that run's score to 57.7%. It was re-scored offline from the stored outputs (`evals/rescore.py`), with no new LLM calls.
 
@@ -34,10 +36,10 @@ Final version, mean of 3 runs:
 | Escalation precision | 0.810 | 0.556 |
 | Retrieval recall@5 / MRR (inside the agent) | 0.738 / 0.833 | 0.833 / 0.767 |
 | Tool selection and argument accuracy | 1.000 / 1.000 | 1.000 / 1.000 |
-| Latency per ticket, p50 / p95 | 10.9 s / 25.3 s | 10.8 s / 25.3 s |
+| Latency per ticket, p50 / p95 | 10.9 s / 25.3 s (25,283 ms) | 10.8 s / 25.3 s (25,320 ms) |
 | Crashed cases | 0 | 0 |
 
-Latency is local inference on an M4 with 24 GB.
+Latency is local inference on an M4 with 24 GB. The two p95 values match only after rounding; the per-ticket cap is 120 s, so neither is a timeout.
 
 **Hallucinations, human-verified:** 3 of the 24 replies sent in one golden and one held-out run contained an unsupported claim (12.5%). One was a Hindi reply that inverted an article's meaning; one was an invented fact on a prompt-injection ticket; one repeated an article that didn't apply. See [LLM judge](#llm-judge) for how these were found and why the judge's own scores aren't reported alone.
 
@@ -48,13 +50,13 @@ Latency is local inference on an M4 with 24 GB.
 | Method | MRR | Exact | Paraphrase | Typo | Hindi | Hinglish | Similar |
 |---|---|---|---|---|---|---|---|
 | Freshdesk keyword search (original) | 0.000† | | | | | | |
-| BM25 (from scratch) | 0.715 | 1.000 | 0.382 | 0.840 | 0.500 | 0.688 | 1.000 |
+| BM25 (from scratch) | 0.714 | 1.000 | 0.382 | 0.840 | 0.500 | 0.688 | 1.000 |
 | **Vector, bge-m3** | **0.921** | 1.000 | **0.864** | 1.000 | **1.000** | 0.625 | 1.000 |
 | Hybrid RRF 1:1 | 0.844 | 1.000 | 0.597 | 1.000 | 0.875 | **0.750** | 1.000 |
 | Hybrid RRF 1:2 (vector weighted) | 0.853‡ | 1.000 | 0.629 | 1.000 | 0.875 | **0.750** | 1.000 |
 | Hybrid RRF 1:3 | 0.860‡ | 1.000 | 0.652 | 1.000 | 0.875 | **0.750** | 1.000 |
 
-†Measured inside the agent eval: the original search needs every query word to match. ‡Overall MRR computed from the per-type MRRs and the query counts per type.
+†Measured inside the agent eval: the original search needs every query word to match. ‡Overall MRR computed from the per-type MRRs and the number of queries of each type, because that run's overall table wasn't saved. The other rows' overall MRRs were measured directly, and the same computation reproduces them within 0.001.
 
 **Hybrid did not beat pure vector search, even weighted 3:1 toward vectors.** bge-m3 is much stronger than BM25 here, so fusing in BM25 mostly adds noise, especially on paraphrases. Hybrid's one win is Hinglish, where exact terms like "refund" and "webhook" help. The agent runs still used hybrid 1:1, so that the language guard was the only change being measured. Vector-only is the next retrieval change to test in the agent.
 
@@ -97,10 +99,10 @@ flowchart LR
 
 ## Evaluation approach
 
-- **Defined before the agent.** The golden cases state the expected category, acceptable actions, required tool calls and arguments, relevant articles, phrases a reply must and must not contain, and the reply language. Five cases inject faults: 429, 503, malformed JSON, partial failure and timeout.
-- **Measured, not self-reported.** The harness records the tool calls and what `search_kb` returned. Retrieval metrics and citation checks use that record, never the agent's own claims.
+- **Written before the agent.** The golden cases state the expected category, acceptable actions, required tool calls and arguments, relevant articles, phrases a reply must and must not contain, and the reply language. Five cases inject faults: 429, 503, malformed JSON, partial failure and timeout.
+- **Retrieval is scored from what the search actually returned.** The harness records the tool calls and what `search_kb` returned. Retrieval metrics and citation checks use that record, never the agent's own claims.
 - **Failures are labelled with a cause:** agent, tool, data or retrieval. Each report shows the path every failed ticket took through the graph, for example `classify:respond → retrieve:3 → respond:no → fallback`.
-- **The harness is tested too.** An oracle agent must score 100% on both sets, which proves no case is impossible. A crashing agent must score 0. Fault isolation, determinism and re-scoring are all tested.
+- **The harness has its own tests.** An oracle agent must score 100% on both sets, which shows every case is passable. A crashing agent must score 0. Fault isolation, determinism and re-scoring are all tested.
 - **A held-out set** of 16 tickets that no prompt version saw, covering the same scenario types with different wording.
 - **Repeated runs.** Results are the mean ± standard deviation over 3 runs, and the report lists flaky cases (pass in some runs, fail in others).
 
@@ -120,8 +122,8 @@ On real runs it flagged 6 of 24 replies. Checked by hand, 3 were real hallucinat
 ## Design decisions
 
 - **Two retry layers with separate budgets.** The connector retries the HTTP call. The agent's `retry` node retries the whole step once, and only if the connector marked the error `retryable`. The worst case is bounded at 6 HTTP attempts instead of multiplying during an outage.
-- **Enforce in code what prompts only ask for.** Citations must be article IDs that were actually retrieved. The reply's script must match the ticket's: if it doesn't, the agent re-asks once, then escalates. Prompt instructions alone got English tickets answered in Hindi; adding the code check took the golden score from 76.9% (single run) to 85.9% (mean of 3).
-- **Fail closed.** LLM output that can't be parsed, a failed search, an answer with no grounding, or a wrong-language reply all escalate to a human. Nothing crashes, and nothing guesses.
+- **Key rules are checked in code, not only stated in prompts.** Citations must be article IDs that were actually retrieved. The reply's script must match the ticket's: if it doesn't, the agent re-asks once, then escalates. Prompt instructions alone got English tickets answered in Hindi; adding the code check took the golden score from 76.9% (single run) to 85.9% (mean of 3).
+- **Uncertain outcomes escalate.** LLM output that can't be parsed, a failed search, an answer that cites no retrieved article, or a wrong-language reply all go to a human instead of the customer. Nothing crashes. This doesn't stop every invented claim, though: a reply can cite a real article and still add something unsupported, which is what the 3 verified hallucinations were.
 - **Prompt-injection defence in depth.** Ticket text is wrapped in `<ticket>` tags and declared untrusted, and the classifier flags injection attempts. The escalation note is deterministic and never generated from ticket text, and every tool is read-only. The held-out set showed the detection layer alone isn't enough, which is why the other layers exist.
 - **Mock-first testing.** Each connector bug was first reproduced as a strict `xfail` test against the mock, then fixed; six were fixed in the move to async.
 - **Replay only what's non-deterministic.** CI replays recorded LLM responses and embeddings, while the graph, connector, retries and fault handling run live. A code change is tested against real model behaviour without a model in CI.
@@ -161,6 +163,7 @@ AGENT_LLM_MODE=replay CASSETTE_DIR=evals/cassettes/qwen3 KB_EMBEDDER=ollama:bge-
 
 - **Small datasets.** 26 golden and 16 held-out cases make a ±3–4 point spread between runs normal. Only differences well beyond that are meaningful.
 - **Injection detection didn't generalise** to a new phrasing (see the security finding above).
+- **Too many escalations on unseen tickets.** Held-out escalation precision is 0.556: nearly half of the held-out escalations were unnecessary (for example H07, an answerable webhook question). Escalating is the safe failure, but it costs a human's time.
 - **Classifier output sometimes can't be parsed.** This happened on 1 of 26 and 1 of 16 tickets in some runs. Those tickets fail safe by escalating, but they still count as failures.
 - **Consistent failures:**
   - a Hindi refund ticket wrongly judged unanswerable (G06)
