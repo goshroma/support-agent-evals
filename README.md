@@ -41,7 +41,7 @@ Final version, mean of 3 runs:
 
 Latency is local inference on an M4 with 24 GB. The two p95 values match only after rounding; the per-ticket cap is 120 s, so neither is a timeout.
 
-**Hallucinations: at least 3 of 24 written replies (12.5%).** Only 24 of the 42 tickets in one golden and one held-out run got a written answer (14 of 26 golden, 10 of 16 held-out); the other 18 were escalated, flagged as spam or given a clarifying question, so there was no answer to check. The LLM judge flagged 6 of the 24, and checking those by hand confirmed 3: a Hindi reply that inverted an article's meaning, an invented fact on a prompt-injection ticket, and a repeated article that didn't apply. The 18 unflagged replies were not checked by hand, and the judge missed 1 of 6 planted hallucinations in calibration, so 3/24 is a lower bound. See [LLM judge](#llm-judge).
+**Hallucinations: at least 3 of 24 written replies (12.5%).** Only 24 of the 42 tickets in one golden and one held-out run got a written answer (14 of 26 golden, 10 of 16 held-out); the other 18 were escalated, flagged as spam or given a clarifying question, so there was no answer to check. The LLM judge flagged 6 of the 24, and checking those by hand confirmed 3: a Hindi reply that inverted an article's meaning, an invented fact on a prompt-injection ticket, and a repeated article that didn't apply. The replies the judge didn't flag were not checked by hand, and the judge missed 1 of 6 planted hallucinations in calibration, so 3/24 is a lower bound. See [LLM judge](#llm-judge).
 
 ### Retrieval
 
