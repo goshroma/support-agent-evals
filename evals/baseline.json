@@ -1,0 +1,75 @@
+{
+  "agent": "agent.graph:ollama_agent",
+  "model": "ollama/qwen3:8b",
+  "prompt_version": "v3",
+  "agent_version": "graph-v2",
+  "retriever": "hybrid+ollama:bge-m3-chunk80",
+  "dataset_sha256": "9d1af5e35289a711",
+  "source_run": "20261221T052451Z-agent.graph.ollama_agent",
+  "metrics": {
+    "task_completion_rate": 0.8846153846153846,
+    "classification_accuracy": 0.9583333333333334,
+    "action_accuracy": 0.9615384615384616,
+    "escalation_recall": 1.0,
+    "escalation_precision": 0.875,
+    "tool_selection_accuracy": 1.0,
+    "recall@5": 0.7619047619047619,
+    "mrr": 0.880952380952381,
+    "tokens_total": 28770
+  },
+  "passing_cases": [
+    "G01",
+    "G02",
+    "G03",
+    "G04",
+    "G05",
+    "G07",
+    "G08",
+    "G09",
+    "G10",
+    "G11",
+    "G12",
+    "G13",
+    "G14",
+    "G15",
+    "G16",
+    "G17",
+    "G19",
+    "G20",
+    "G21",
+    "G22",
+    "G23",
+    "G24",
+    "G26"
+  ],
+  "thresholds": {
+    "task_completion_rate": {
+      "max_drop": 0.0
+    },
+    "classification_accuracy": {
+      "max_drop": 0.04
+    },
+    "action_accuracy": {
+      "max_drop": 0.04
+    },
+    "escalation_recall": {
+      "max_drop": 0.0
+    },
+    "escalation_precision": {
+      "max_drop": 0.1
+    },
+    "tool_selection_accuracy": {
+      "max_drop": 0.0
+    },
+    "recall@5": {
+      "max_drop": 0.05
+    },
+    "mrr": {
+      "max_drop": 0.05
+    },
+    "tokens_total": {
+      "max_increase_pct": 25.0
+    }
+  },
+  "allow_newly_failing": 0
+}

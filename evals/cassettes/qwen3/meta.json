@@ -1,0 +1,22 @@
+{
+  "model": "ollama/qwen3:8b",
+  "llm_settings": {
+    "model": "qwen3:8b",
+    "reasoning": false,
+    "temperature": 0.0,
+    "seed": 7
+  },
+  "prompt_version": "v3",
+  "agent_version": "graph-v2",
+  "language_guard": true,
+  "embedder_spec": "ollama:bge-m3",
+  "embedder_name": "ollama/bge-m3",
+  "retriever": "hybrid+ollama:bge-m3-chunk80",
+  "dataset": "golden.jsonl",
+  "dataset_sha256": "9d1af5e35289a711",
+  "cases": 26,
+  "format": 1,
+  "recorded_at": "2026-12-21T05:33:07+00:00",
+  "llm_calls": 45,
+  "vectors": 76
+}

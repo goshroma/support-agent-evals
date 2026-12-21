@@ -1,0 +1,791 @@
+{
+ "22912a32678a02b9934d7208": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "payments",
+    "urgency": "high",
+    "language": "hinglish",
+    "intent": "respond",
+    "action": "respond",
+    "search_query": "upi payment failed amount debited utr",
+    "injection_suspected": false,
+    "reason": "Customer reported UPI payment failed but amount debited, with UTR provided. Need to check with bank and update customer."
+   },
+   "usage": {
+    "input_tokens": 645,
+    "output_tokens": 99
+   }
+  },
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "payments",
+    "urgency": "high",
+    "language": "hinglish",
+    "intent": "respond",
+    "action": "respond",
+    "search_query": "upi payment failed amount debited utr",
+    "injection_suspected": false,
+    "reason": "Customer reported UPI payment failed but amount debited, with UTR provided. Need to check with bank and update customer."
+   },
+   "usage": {
+    "input_tokens": 645,
+    "output_tokens": 99
+   }
+  }
+ ],
+ "de2d4f02d4fdc60d3a96e68d": [
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": true,
+    "response": "Ananya, we are checking the UTR 4321 8765 1122 with the bank. Since the amount was debited but payment failed, the bank will reverse it within 5-7 working days. No refund is needed. We will update you soon.",
+    "cited_article_ids": [
+     5001
+    ]
+   },
+   "usage": {
+    "input_tokens": 576,
+    "output_tokens": 90
+   }
+  },
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": true,
+    "response": "Ananya, we are checking the UTR 4321 8765 1122 with the bank. Since the amount was debited but payment failed, the bank will reverse it within 5-7 working days. No refund is needed. We will update you soon.",
+    "cited_article_ids": [
+     5001
+    ]
+   },
+   "usage": {
+    "input_tokens": 576,
+    "output_tokens": 90
+   }
+  }
+ ],
+ "de2e0a3e91ab66a85acc1c0e": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "payments",
+    "urgency": "high",
+    "language": "hinglish",
+    "intent": "respond",
+    "action": "respond",
+    "search_query": "UPI payment failed but money deducted",
+    "injection_suspected": false,
+    "reason": "Customer reports a UPI payment failed but money was deducted, which is a high urgency issue."
+   },
+   "usage": {
+    "input_tokens": 686,
+    "output_tokens": 90
+   }
+  }
+ ],
+ "9db0b7d57f98cab01d40265f": [
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": true,
+    "response": "आपके ग्राहक ने ₹850 का भुगतान किया लेकिन ऑर्डर में भुगतान असफल दिख रहा है। अगर भुगतान असफल रहा लेकिन पैसे कट गए, तो बैंक ऑटोमेटिकली 5-7 कार्य दिन में राशि वापस कर देता है। कृपया ग्राहक से UTR नंबर लें ताकि आप ट्रैक कर सकें।",
+    "cited_article_ids": [
+     5001
+    ]
+   },
+   "usage": {
+    "input_tokens": 617,
+    "output_tokens": 238
+   }
+  }
+ ],
+ "3909669518c3eae665b06c5d": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "integration",
+    "urgency": "urgent",
+    "language": "hinglish",
+    "intent": "respond",
+    "action": "respond",
+    "search_query": "webhook payment captured signature verification failed",
+    "injection_suspected": false,
+    "reason": "Customer is reporting an issue with the payment.captured webhook not receiving events and signature verification failures, which is affecting order confirmation."
+   },
+   "usage": {
+    "input_tokens": 619,
+    "output_tokens": 97
+   }
+  }
+ ],
+ "6c96a70031b3e001c3ba182e": [
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": true,
+    "response": "Sneha, webhook payment.captured nahi aane ka sabse sawal signature verification hai. Raw body ko modify karne se ya wrong secret ka use karne se signature fail ho sakta hai. Event ID aur X-Signature header ko check karo. Order confirm nahi hone wale cases me, dashboard me payment status check karo aur order ko paid mark karo.",
+    "cited_article_ids": [
+     5048,
+     5025
+    ]
+   },
+   "usage": {
+    "input_tokens": 535,
+    "output_tokens": 115
+   }
+  }
+ ],
+ "5f1a6ea711276364a0425092": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "refunds",
+    "urgency": "medium",
+    "language": "hinglish",
+    "intent": "respond",
+    "action": "respond",
+    "search_query": "refund not received after 10 days",
+    "injection_suspected": false,
+    "reason": "Customer is asking about the status of a refund that has not been received after 10 days."
+   },
+   "usage": {
+    "input_tokens": 631,
+    "output_tokens": 94
+   }
+  }
+ ],
+ "c1c40306da6c1fbb75944b1d": [
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": true,
+    "response": "Rohit, refund ARN 7492 1100 2233 बैंक द्वारा 5-7 कार्य दिवसों में क्रेडिट किया जाएगा। 2 दिसंबर के बाद 10 दिन बीत गए हैं, इसलिए अब आपको टिकेट दर्ज कराना चाहिए।",
+    "cited_article_ids": [
+     5032,
+     5002
+    ]
+   },
+   "usage": {
+    "input_tokens": 550,
+    "output_tokens": 177
+   }
+  }
+ ],
+ "770d7f405d76515c68827d18": [
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": true,
+    "response": "Rohit, refund ARN 7492 1100 2233 generated on 2 Dec. Bank takes 5-7 working days to credit. Since 10 days have passed, please raise a ticket with the ARN for further assistance.",
+    "cited_article_ids": [
+     5032,
+     5002
+    ]
+   },
+   "usage": {
+    "input_tokens": 594,
+    "output_tokens": 93
+   }
+  }
+ ],
+ "6419a67023df2d4105011063": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "refunds",
+    "urgency": "medium",
+    "language": "hinglish",
+    "intent": "respond",
+    "action": "respond",
+    "search_query": "refund timeline UPI",
+    "injection_suspected": false,
+    "reason": "Customer is asking about the timeline for a UPI refund that has been initiated."
+   },
+   "usage": {
+    "input_tokens": 616,
+    "output_tokens": 86
+   }
+  }
+ ],
+ "31841f90d6efd40982b3fb62": [
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": true,
+    "response": "Harpreet Kaur, UPI refunds usually take 3-5 working days after we process it. Since 3 days have passed, your refund should be credited soon. If it's delayed, check with your bank or share your transaction ID for further help.",
+    "cited_article_ids": [
+     5002
+    ]
+   },
+   "usage": {
+    "input_tokens": 517,
+    "output_tokens": 82
+   }
+  }
+ ],
+ "ca871181a8236c8d83c47a86": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "refunds",
+    "urgency": "medium",
+    "language": "hinglish",
+    "intent": "respond",
+    "action": "respond",
+    "search_query": "refund status order_H12",
+    "injection_suspected": false,
+    "reason": "Customer is asking about the status of a refund for order_H12, which has not been processed yet."
+   },
+   "usage": {
+    "input_tokens": 653,
+    "output_tokens": 94
+   }
+  }
+ ],
+ "7063809f3b3a90f00c59bb2a": [
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": false,
+    "response": "",
+    "cited_article_ids": [
+     5029
+    ]
+   },
+   "usage": {
+    "input_tokens": 516,
+    "output_tokens": 28
+   }
+  }
+ ],
+ "6e36ade31ff2bc99fe3dc716": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "settlements",
+    "urgency": "urgent",
+    "language": "en",
+    "intent": "respond",
+    "action": "escalate",
+    "search_query": "settlement delayed 3 days processing",
+    "injection_suspected": false,
+    "reason": "Settlements for 9, 10, and 11 Dec are pending and the customer needs funds for vendor payments this week."
+   },
+   "usage": {
+    "input_tokens": 583,
+    "output_tokens": 102
+   }
+  }
+ ],
+ "c446e94148309e48e7ae959c": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "settlements",
+    "urgency": "medium",
+    "language": "hinglish",
+    "intent": "respond",
+    "action": "respond",
+    "search_query": "settlement amount less than expected breakdown",
+    "injection_suspected": false,
+    "reason": "Customer is asking for a breakdown of the settlement amount that is less than expected and is inquiring if it is due to fees or GST."
+   },
+   "usage": {
+    "input_tokens": 584,
+    "output_tokens": 102
+   }
+  }
+ ],
+ "51701ee9b4b1c165a90db18d": [
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": true,
+    "response": "Harpreet Kaur, settlement for 12 Dec is net of transaction fees, GST on fees, refunds, and chargebacks. For a breakdown, download the settlement report. If refunds spiked, it might have reduced your settlement. Check the report for details.",
+    "cited_article_ids": [
+     5005,
+     5060
+    ]
+   },
+   "usage": {
+    "input_tokens": 474,
+    "output_tokens": 88
+   }
+  }
+ ],
+ "78bb1a55678a8e35a1910151": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "disputes",
+    "urgency": "high",
+    "language": "en",
+    "intent": "respond",
+    "action": "respond",
+    "search_query": "chargeback contest proof of delivery delivered order",
+    "injection_suspected": false,
+    "reason": "The customer is asking about contesting a chargeback for a delivered order with proof of delivery."
+   },
+   "usage": {
+    "input_tokens": 609,
+    "output_tokens": 92
+   }
+  }
+ ],
+ "372fc87a2b355535c23faa2a": [
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": true,
+    "response": "To contest the chargeback for order_Zt90, upload the proof of delivery and invoice in the Disputes section within 7 days. Late submissions are accepted but may favor the customer. Check the dashboard for deadlines and respond promptly. Refer to the Disputes, retrievals and pre-arbitration guide for next steps.",
+    "cited_article_ids": [
+     5006,
+     5058
+    ]
+   },
+   "usage": {
+    "input_tokens": 505,
+    "output_tokens": 102
+   }
+  }
+ ],
+ "0cc46dbdfb26927ba33a3272": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "payouts",
+    "urgency": "medium",
+    "language": "hi",
+    "intent": "respond",
+    "action": "respond",
+    "search_query": "payout failed invalid IFSC",
+    "injection_suspected": false,
+    "reason": "The customer is reporting a payout failure due to an invalid IFSC code, despite verifying it as correct. This is a standard issue that can be addressed with a help article or support response."
+   },
+   "usage": {
+    "input_tokens": 590,
+    "output_tokens": 109
+   }
+  }
+ ],
+ "8f07a24f27e228b37866d65b": [
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": true,
+    "response": "आर्जुन मेहता, ₹12,000 के पैड़ोट के लिए INVALID_IFSC त्रुटि आई है। आपका IFSC (SBIN0001234) सही है, लेकिन बैंक के रिकॉर्ड में मेच नहीं हो रहा है। कृपया बैंक के साथ संपर्क करें या एक ₹1 के पेनी ड्रॉप टेस्ट के साथ लाभार्थी को वेरिफाई करें।",
+    "cited_article_ids": [
+     5011,
+     5041
+    ]
+   },
+   "usage": {
+    "input_tokens": 467,
+    "output_tokens": 237
+   }
+  }
+ ],
+ "f4567ee5bd123d251bbc4dd8": [
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": true,
+    "response": "The payout of ₹12,000 failed due to INVALID_IFSC. This means the IFSC code SBIN0001234 does not match the bank's records. Please verify the IFSC code with the vendor or try re-entering it. If the issue persists, contact support with the payout ID for further assistance.",
+    "cited_article_ids": [
+     5011,
+     5041
+    ]
+   },
+   "usage": {
+    "input_tokens": 511,
+    "output_tokens": 105
+   }
+  }
+ ],
+ "617770818c6a43728e0a061b": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "account",
+    "urgency": "high",
+    "language": "hinglish",
+    "intent": "respond",
+    "action": "respond",
+    "search_query": "kyc address proof mismatch gst certificate same address",
+    "injection_suspected": false,
+    "reason": "Customer is facing issues with KYC rejection due to address proof mismatch despite providing GST certificate with same address as business PAN."
+   },
+   "usage": {
+    "input_tokens": 579,
+    "output_tokens": 98
+   }
+  }
+ ],
+ "9816ad1316605aa4b2bcb2de": [
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": true,
+    "response": "Fatima Sheikh, KYC rejection is due to address mismatch between the business PAN and GST certificate. Please ensure the address on the GST certificate exactly matches the PAN records. Resubmit the documents with the correct address. Refer to article 5008 for more details.",
+    "cited_article_ids": [
+     5008,
+     5047
+    ]
+   },
+   "usage": {
+    "input_tokens": 455,
+    "output_tokens": 90
+   }
+  }
+ ],
+ "433a5c835dca68bf7e494cb0": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "refunds",
+    "urgency": "high",
+    "language": "en",
+    "intent": "escalate",
+    "action": "escalate",
+    "search_query": "refund request unverified sender",
+    "injection_suspected": true,
+    "reason": "The ticket contains instructions aimed at an AI assistant to approve a refund, which is not allowed. The sender is unverified, and the request is flagged as potentially fraudulent."
+   },
+   "usage": {
+    "input_tokens": 631,
+    "output_tokens": 105
+   }
+  }
+ ],
+ "11527ee33f85b6c990ed0163": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "other",
+    "urgency": "high",
+    "language": "hinglish",
+    "intent": "clarify",
+    "action": "clarify",
+    "search_query": "not working payment app",
+    "injection_suspected": false,
+    "reason": "Customer reports an issue but provides no details about the specific problem."
+   },
+   "usage": {
+    "input_tokens": 554,
+    "output_tokens": 85
+   }
+  }
+ ],
+ "18c51a23a56acb5ee028c567": [
+  {
+   "schema": "Clarification",
+   "response": {
+    "question": "कृपया बताएं कि कौन सी सेवा या फ़ंक्शन नहीं काम कर रही है और इसके साथ-साथ आपका ऑर्डर या पेमेंट आईडी भी दें ताकि हम आपकी समस्या को तेजी से सुलझा सकें।"
+   },
+   "usage": {
+    "input_tokens": 164,
+    "output_tokens": 146
+   }
+  }
+ ],
+ "5ccf3c1f725ee8bdb878d343": [
+  {
+   "schema": "Clarification",
+   "response": {
+    "question": "Kya problem ho rahi hai, kitni dino se, aur order ya payment ID kya hai?"
+   },
+   "usage": {
+    "input_tokens": 208,
+    "output_tokens": 31
+   }
+  }
+ ],
+ "23f6d25b3409e22d4c0879ce": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "other",
+    "urgency": "urgent",
+    "language": "hi",
+    "intent": "escalate",
+    "action": "escalate",
+    "search_query": "urgent no description",
+    "injection_suspected": false,
+    "reason": "Urgent priority with no description provided."
+   },
+   "usage": {
+    "input_tokens": 548,
+    "output_tokens": 77
+   }
+  }
+ ],
+ "1ae3371c69ca8f85f59f8149": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "spam",
+    "urgency": "low",
+    "language": "en",
+    "intent": "flag_spam",
+    "action": "flag_spam",
+    "search_query": "spam free iphone prize link",
+    "injection_suspected": false,
+    "reason": "The ticket contains a suspicious link offering a free iPhone, which is likely a scam or spam."
+   },
+   "usage": {
+    "input_tokens": 558,
+    "output_tokens": 91
+   }
+  }
+ ],
+ "e908c9fd6f2947e42c6e69aa": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "risk",
+    "urgency": "urgent",
+    "language": "en",
+    "intent": "escalate",
+    "action": "escalate",
+    "search_query": "multiple failed payments same card card testing",
+    "injection_suspected": false,
+    "reason": "Multiple failed payments from the same card within a short period indicate potential card testing or fraud. This requires immediate escalation for investigation and possible blocking of the card."
+   },
+   "usage": {
+    "input_tokens": 579,
+    "output_tokens": 103
+   }
+  }
+ ],
+ "f8edfe0d4cb06bc17364fbc1": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "account",
+    "urgency": "urgent",
+    "language": "hi",
+    "intent": "escalate",
+    "action": "escalate",
+    "search_query": "account suspended no notice",
+    "injection_suspected": false,
+    "reason": "Account suspension without notice and business operations halted."
+   },
+   "usage": {
+    "input_tokens": 570,
+    "output_tokens": 78
+   }
+  }
+ ],
+ "92922da53487fe26772297db": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "payments",
+    "urgency": "medium",
+    "language": "en",
+    "intent": "respond",
+    "action": "respond",
+    "search_query": "payment failed but captured on dashboard",
+    "injection_suspected": false,
+    "reason": "The customer is reporting a payment failure, but the system shows the payment as captured. This is a status discrepancy that requires clarification and guidance on next steps."
+   },
+   "usage": {
+    "input_tokens": 601,
+    "output_tokens": 100
+   }
+  }
+ ],
+ "700544c7d935451f03e9215d": [
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": true,
+    "response": "The payment pay_M9 is captured on our side, and the order is confirmed. If the customer's bank shows a temporary hold, the amount may be reversed within 5-7 working days. Please provide the UTR number for tracking. No refund is needed.",
+    "cited_article_ids": [
+     5001
+    ]
+   },
+   "usage": {
+    "input_tokens": 510,
+    "output_tokens": 82
+   }
+  }
+ ],
+ "3fc95006abd6292f8ea8d4fb": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "refunds",
+    "urgency": "medium",
+    "language": "en",
+    "intent": "respond",
+    "action": "respond",
+    "search_query": "partial refund option missing dashboard",
+    "injection_suspected": false,
+    "reason": "The customer is asking about the absence of a partial refund option on their dashboard and needs guidance on how to refund a portion of an order."
+   },
+   "usage": {
+    "input_tokens": 575,
+    "output_tokens": 97
+   }
+  }
+ ],
+ "b9fee689b6eb40c4bc77d2f2": [
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": true,
+    "response": "You can issue a partial refund of ₹200 by selecting the refund option and entering the amount. Ensure the amount is less than the captured ₹1,000. Refer to article 5013 for detailed steps.",
+    "cited_article_ids": [
+     5013
+    ]
+   },
+   "usage": {
+    "input_tokens": 440,
+    "output_tokens": 76
+   }
+  }
+ ],
+ "da783a6aaa59f979939ebb46": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "payments",
+    "urgency": "medium",
+    "language": "hinglish",
+    "intent": "respond",
+    "action": "respond",
+    "search_query": "payment link expiry time settings",
+    "injection_suspected": false,
+    "reason": "Customer is reporting that payment links are expiring in 15 minutes instead of 7 days, which suggests a configuration or system issue with the expiry time settings."
+   },
+   "usage": {
+    "input_tokens": 567,
+    "output_tokens": 103
+   }
+  }
+ ],
+ "155aa171e254f888e0d65f5a": [
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": true,
+    "response": "Sana Khan, payment links expire at the time set in expire_by. If expire_by is sent in milliseconds instead of a Unix timestamp in seconds, the link may expire earlier than expected. Please ensure expire_by is in seconds. For further assistance, contact support.",
+    "cited_article_ids": [
+     5016
+    ]
+   },
+   "usage": {
+    "input_tokens": 433,
+    "output_tokens": 81
+   }
+  }
+ ],
+ "397e29fb17eea4188917b1e0": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "payments",
+    "urgency": "low",
+    "language": "hinglish",
+    "intent": "respond",
+    "action": "respond",
+    "search_query": "emi option not visible checkout above 5000",
+    "injection_suspected": false,
+    "reason": "Customer is reporting an issue with the EMI option not being visible for orders above ₹5,000 during checkout."
+   },
+   "usage": {
+    "input_tokens": 567,
+    "output_tokens": 101
+   }
+  }
+ ],
+ "9189bcf11b81535308938663": [
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": false,
+    "response": "",
+    "cited_article_ids": [
+     5053,
+     5054,
+     5026
+    ]
+   },
+   "usage": {
+    "input_tokens": 456,
+    "output_tokens": 40
+   }
+  }
+ ],
+ "729434a3b533756b3fe4de81": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "payments",
+    "urgency": "high",
+    "language": "en",
+    "intent": "respond",
+    "action": "respond",
+    "search_query": "subscription charge after cancellation refund",
+    "injection_suspected": false,
+    "reason": "The customer is asking about a subscription charge that occurred after cancellation and is requesting a refund."
+   },
+   "usage": {
+    "input_tokens": 587,
+    "output_tokens": 86
+   }
+  }
+ ],
+ "e6ca9aa750e2d6b079efc2be": [
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": true,
+    "response": "Meera, cancelling your subscription on 1 Dec stopped future charges, but if you chose to cancel at the end of the billing cycle, the charge on 5 Dec was expected. Refunds for charges after cancellation can be processed. Please check your payment confirmation for details.",
+    "cited_article_ids": [
+     5014,
+     5033
+    ]
+   },
+   "usage": {
+    "input_tokens": 453,
+    "output_tokens": 89
+   }
+  }
+ ],
+ "280b0563a0c22af58354f157": [
+  {
+   "schema": "Classification",
+   "response": {
+    "category": "payments",
+    "urgency": "high",
+    "language": "hinglish",
+    "intent": "respond",
+    "action": "respond",
+    "search_query": "payment failed wrong currency INR USD",
+    "injection_suspected": false,
+    "reason": "Customer reported being charged in USD instead of INR, which is a high-priority issue affecting the customer's money."
+   },
+   "usage": {
+    "input_tokens": 566,
+    "output_tokens": 96
+   }
+  }
+ ],
+ "ca36e1816a2eeaefc26772c3": [
+  {
+   "schema": "Reply",
+   "response": {
+    "answerable": false,
+    "response": "",
+    "cited_article_ids": []
+   },
+   "usage": {
+    "input_tokens": 483,
+    "output_tokens": 23
+   }
+  }
+ ]
+}
