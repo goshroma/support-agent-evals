@@ -1,6 +1,7 @@
 import asyncio
 import os
 
+from replay.cassette import RecordingEmbedder, ReplayEmbedder, active_cassette, mode
 from retrieval.embeddings import EmbeddingError, make_embedder
 from retrieval.hybrid import Retriever
 from src.freshdesk.exceptions import FreshdeskError
@@ -38,6 +39,20 @@ def describe() -> str:
     return f"{s['method']}{embedder}{weighting}-{chunking}"
 
 
+def _embedder(s: dict):
+    current = mode()
+    if current == "replay":
+        cassette = active_cassette()
+        cassette.check_compatible({"embedder_spec": s["embedder"], "retriever": describe()})
+        return ReplayEmbedder(cassette)
+    embedder = make_embedder(s["embedder"])
+    if current == "record":
+        cassette = active_cassette()
+        cassette.meta.update({"embedder_spec": s["embedder"], "embedder_name": embedder.name, "retriever": describe()})
+        return RecordingEmbedder(embedder, cassette)
+    return embedder
+
+
 async def _retriever() -> Retriever:
     global _index
     client = tickets.get_client()
@@ -45,7 +60,7 @@ async def _retriever() -> Retriever:
         if _index is None or _index[0] is not client:
             s = settings()
             articles = [normalize_article(a) for a in await client.iter_all_articles()]
-            embedder = make_embedder(s["embedder"]) if s["method"] != "bm25" else None
+            embedder = _embedder(s) if s["method"] != "bm25" else None
             retriever = await Retriever(articles, embedder, s["method"], s["chunk_words"], weights=s["weights"]).build()
             _index = (client, retriever)
         return _index[1]

@@ -18,6 +18,7 @@ from agent.prompts import (
 from agent.state import AgentState, Clarification, Classification, Reply
 from evals.schema import AgentResult
 from evals.toolbox import ToolBox
+from replay.cassette import RecordingLLM, ReplayLLM, active_cassette, mode
 
 AGENT_VERSION = "graph-v2"
 AGENT_MAX_RETRIES = 1
@@ -226,28 +227,43 @@ async def run_agent(task: dict, tools: ToolBox, llm: LLM, retry_delay_s: float =
     return to_result(state), state
 
 
+def _versions() -> dict:
+    return {"prompt_version": PROMPT_VERSION, "agent_version": AGENT_VERSION, "language_guard": _guard_enabled(None)}
+
+
 @lru_cache(maxsize=1)
-def _ollama() -> OllamaLLM:
-    return OllamaLLM(
+def _agent_llm():
+    current = mode()
+    if current == "replay":
+        cassette = active_cassette()
+        cassette.check_compatible(_versions())
+        return ReplayLLM(cassette)
+    live = OllamaLLM(
         model=os.getenv("AGENT_MODEL", "qwen3:8b"),
         reasoning=os.getenv("AGENT_REASONING", "0") == "1",
     )
+    if current == "record":
+        cassette = active_cassette()
+        cassette.meta.update({"model": live.name, "llm_settings": live.settings, **_versions()})
+        return RecordingLLM(live, cassette)
+    return live
+
+
+def reset_agent_llm() -> None:
+    _agent_llm.cache_clear()
 
 
 async def ollama_agent(task: dict, tools: ToolBox) -> AgentResult:
-    result, _ = await run_agent(task, tools, _ollama())
+    result, _ = await run_agent(task, tools, _agent_llm())
     return result
 
 
 def _metadata() -> dict:
-    llm = _ollama()
-    return {
-        "model": llm.name,
-        "llm_settings": llm.settings,
-        "prompt_version": PROMPT_VERSION,
-        "agent_version": AGENT_VERSION,
-        "language_guard": _guard_enabled(None),
-    }
+    llm = _agent_llm()
+    meta = {"model": llm.name, "llm_settings": llm.settings, **_versions(), "llm_mode": mode()}
+    if mode() != "live":
+        meta["cassette"] = str(active_cassette().directory)
+    return meta
 
 
 ollama_agent.metadata = _metadata

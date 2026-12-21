@@ -21,6 +21,7 @@ from evals.toolbox import ToolBox
 from mock_freshdesk.app import DEFAULT_API_KEY
 from mock_freshdesk.seed import load_store
 from mock_freshdesk.server import running_mock
+from replay.cassette import CassetteError, active_cassette, mode
 from src.freshdesk.client import FreshdeskClient, RetryPolicy
 from src.tools import knowledge, tickets
 
@@ -123,6 +124,8 @@ async def run_eval(
     previous = tickets._client
     tickets._client = client
     outcomes, records = [], []
+    if mode() == "replay":
+        active_cassette().rewind()
     try:
         knowledge.reset()
         await knowledge.warm()
@@ -135,7 +138,10 @@ async def run_eval(
     finally:
         tickets._client = previous
         await client.aclose()
-    return {"outcomes": outcomes, "records": records, "metrics": aggregate(cases, outcomes, records)}
+    metrics = aggregate(cases, outcomes, records)
+    if mode() == "replay":
+        metrics["cassette_unused"] = active_cassette().unused_llm()
+    return {"outcomes": outcomes, "records": records, "metrics": metrics}
 
 
 def run_metadata(agent_name: str, golden_path: Path, agent: Agent | None = None) -> dict:
@@ -217,6 +223,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--golden", type=Path, default=GOLDEN_PATH)
     parser.add_argument("--cases", help="comma-separated case ids to run")
     parser.add_argument("--out", type=Path, default=REPORTS_DIR)
+    parser.add_argument("--baseline", type=Path, help="fail if this run regresses against a baseline file")
     parser.add_argument(
         "--repeat", type=int, default=1, help="run the whole dataset N times and report mean and spread"
     )
@@ -229,6 +236,14 @@ def main(argv: list[str] | None = None) -> int:
         if missing := wanted - {c.id for c in cases}:
             raise SystemExit(f"unknown case ids: {sorted(missing)}")
     agent = resolve_agent(args.agent)
+    dataset_sha = hashlib.sha256(args.golden.read_bytes()).hexdigest()[:16]
+    if mode() == "record" and args.repeat > 1:
+        raise SystemExit("record one run at a time: --repeat must be 1 when AGENT_LLM_MODE=record")
+    if mode() == "replay" and not args.cases:
+        try:
+            active_cassette().check_compatible({"dataset_sha256": dataset_sha})
+        except CassetteError as exc:
+            raise SystemExit(str(exc)) from exc
     runs, errors = [], 0
     with running_mock() as url:
         for index in range(args.repeat):
@@ -237,10 +252,21 @@ def main(argv: list[str] | None = None) -> int:
                 meta["run_id"] += f"-r{index + 1}"
             run = asyncio.run(run_eval(agent, cases, url))
             target = write_report(meta, run, args.out)
-            errors += run["metrics"]["errors"]
+            errors += run["metrics"]["errors"] + (0 if args.cases else run["metrics"].get("cassette_unused", 0))
             runs.append(run)
             print((target / "summary.md").read_text(encoding="utf-8"))
             print(f"Report: {target}")
+    if mode() == "record":
+        cassette = active_cassette()
+        cassette.meta.update({"dataset": args.golden.name, "dataset_sha256": dataset_sha, "cases": len(cases)})
+        cassette.save()
+        print(f"Cassette saved: {cassette.directory} ({sum(len(v) for v in cassette.llm.values())} LLM calls)")
+    if args.baseline:
+        from evals.compare import check_run, render
+
+        verdict = check_run(target, args.baseline)
+        print(render(verdict))
+        errors += 0 if verdict["ok"] else 1
     if args.repeat > 1:
         summary = summarize_repeats(runs)
         text = render_repeats(meta, summary)

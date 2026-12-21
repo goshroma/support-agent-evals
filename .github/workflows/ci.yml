@@ -40,3 +40,12 @@ jobs:
 
       - name: Eval harness smoke run (keyword baseline)
         run: python -m evals.runner --agent baseline-keyword-rules
+
+      - name: Agent regression gate (replayed qwen3 run vs baseline)
+        if: hashFiles('evals/cassettes/qwen3/meta.json') != '' && hashFiles('evals/baseline.json') != ''
+        env:
+          AGENT_LLM_MODE: replay
+          CASSETTE_DIR: evals/cassettes/qwen3
+          KB_RETRIEVER: hybrid
+          KB_EMBEDDER: ollama:bge-m3
+        run: python -m evals.runner --agent agent.graph:ollama_agent --baseline evals/baseline.json
