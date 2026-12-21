@@ -4,7 +4,7 @@
 
 A LangGraph support agent that triages Freshdesk tickets through an MCP connector, answers from a help-centre knowledge base using hybrid retrieval, and escalates to a human when tools fail or no source answers the question. It runs fully locally on an Apple M4 (`qwen3:8b` and `bge-m3` through Ollama).
 
-The evaluation harness was built **before** the agent, and every change was measured against it. CI replays a recorded run of the real agent and fails the build if any score regresses.
+The evaluation harness was built **before** the agent and every version of the agent was scored against it. CI replays a recorded run of the real agent and fails the build if any score regresses.
 
 This project grew out of my Razorpay take-home, a read-only Freshdesk MCP connector. The original commits are the first five in this history.
 
@@ -139,7 +139,7 @@ On real runs it flagged 6 of 24 replies. Checked by hand, 3 were real hallucinat
 | Deterministic pass/fail, LLM judge reported separately | Let the judge decide pass/fail | Pass/fail is reproducible and doesn't depend on a model that measured 83% agreement | Subtle invented claims can pass the deterministic checks, and judge flags need a human to review (50% precision on real replies) |
 | Replay only LLM calls and embeddings | Replay nothing (live model in CI), or mock everything | CI tests real code paths, offline, in seconds | Can't catch a model or prompt behaving differently; any prompt change means re-recording the cassette |
 | Mock Freshdesk backend | Test against a real Freshdesk account | Faults on demand, no trial expiry, deterministic CI | The mock can drift from real API behaviour (no 30-day list filter or indexing delay) |
-| Small, hand-labelled eval sets (26 + 16) | Large synthetic or auto-labelled sets | Every expectation is checked by hand and traceable to a case ID | A spread of ±3–4 points between runs; only large differences are meaningful |
+| Small, hand-written eval sets (26 + 16) | Large synthetic or auto-labelled sets | Every expectation is written out explicitly and traceable to a case ID | A spread of ±3–4 points between runs; only large differences are meaningful |
 
 ## CI
 
@@ -148,7 +148,7 @@ GitHub Actions on every push and pull request:
 2. 279 unit and integration tests, including against the mock Freshdesk
 3. A retrieval quality floor (MRR ≥ 0.70)
 4. An eval smoke run
-5. **An agent regression gate.** It replays the recorded qwen3 run and fails if task completion drops, if retrieval or accuracy drop beyond small tolerances, if token use rises more than 25%, or if **any case that passed in the baseline now fails**. Changed prompts or versions make the replay fail loudly; it never silently calls a live model.
+5. **An agent regression gate.** It replays the recorded qwen3 run and fails if task completion drops, if retrieval or accuracy drop beyond small tolerances, if token use rises more than 25%, or if **any case that passed in the baseline now fails**. Changed prompts or versions make the replay fail with an error; it never silently calls a live model.
 
 No API keys or models are needed in CI.
 
