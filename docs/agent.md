@@ -72,7 +72,7 @@ Solid arrows always run. Dotted arrows are conditional edges.
 
 ## Design decisions
 
-- **Two retry layers with separate budgets.** The connector retries the HTTP call (2 retries, backoff and jitter, honouring `Retry-After`). The agent's `retry` node retries the whole step once, only when the connector reports the error as `retryable`. In the worst case that's 2 × 3 = 6 HTTP attempts. If both layers retried freely, one tool call could multiply into a flood of requests during an outage.
+- **Two retry layers with separate budgets.** The connector retries the HTTP call (2 retries, backoff and jitter, honouring `Retry-After`). The agent's `retry` node retries the whole step once, only when the connector reports the error as `retryable`. In the worst case that's 2 × 3 = 6 attempts per endpoint. The connector's 20 s deadline only stops new retry waits, so with a 10 s request timeout a single connector call can take about 30 s, and the worst case before escalating is about 60 s. If both layers retried freely, one tool call could multiply into a flood of requests during an outage.
 - **Fallback text is deterministic.** The escalation note is built from the error or the classifier's reason, never generated from ticket text. That means a prompt-injection ticket cannot steer what gets written.
 - **Grounding is enforced in code, not only in the prompt.** The reply must cite IDs that were actually retrieved. Invented IDs are dropped, and a reply with no valid citation is escalated, not sent.
 - **Ticket text is wrapped in `<ticket>` tags and declared untrusted** in every system prompt. The tools are read-only, so even a successful injection could not change data.

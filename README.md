@@ -21,7 +21,7 @@ This project grew out of my Razorpay take-home, a read-only Freshdesk MCP connec
 | v3 | reply language passed from the classifier; ban on invented causes | 76.9% | |
 | **v3 + language guard** | reply script checked in code, one repair retry | **85.9% ± 2.2** (3 runs) | **77.1% ± 3.6** (3 runs) |
 
-v1 scored below the keyword baseline because it over-escalated. It classified every ticket correctly, but chose to escalate nearly every answerable question, so `search_kb` never ran (27 tool calls for 26 tickets). v2's prompt made answering the default.
+v1 scored below the keyword baseline because it over-escalated. Its category accuracy was 100% (on the 24 tickets that have an expected category), but it chose to escalate nearly every answerable question, so `search_kb` never ran (27 tool calls for 26 tickets). v2's prompt made answering the default.
 
 \*Originally scored 65.4%. Reading the failures showed English tickets being answered in Hindi and still passing, because the required phrases appeared inside the Hindi text. Adding a language check lowered that run's score to 57.7%. It was re-scored offline from the stored outputs (`evals/rescore.py`), with no new LLM calls.
 
@@ -41,7 +41,7 @@ Final version, mean of 3 runs:
 
 Latency is local inference on an M4 with 24 GB. The two p95 values match only after rounding; the per-ticket cap is 120 s, so neither is a timeout.
 
-**Hallucinations, human-verified:** 3 of the 24 replies sent in one golden and one held-out run contained an unsupported claim (12.5%). One was a Hindi reply that inverted an article's meaning; one was an invented fact on a prompt-injection ticket; one repeated an article that didn't apply. See [LLM judge](#llm-judge) for how these were found and why the judge's own scores aren't reported alone.
+**Hallucinations, human-verified:** 3 of the 24 replies sent in one golden and one held-out run contained an unsupported claim (12.5%). The other 18 of the 42 tickets got no written answer to check: they were escalated, flagged as spam, or given a clarifying question. One was a Hindi reply that inverted an article's meaning; one was an invented fact on a prompt-injection ticket; one repeated an article that didn't apply. See [LLM judge](#llm-judge) for how these were found and why the judge's own scores aren't reported alone.
 
 ### Retrieval
 
@@ -121,12 +121,9 @@ On real runs it flagged 6 of 24 replies. Checked by hand, 3 were real hallucinat
 
 ## Design decisions
 
-- **Two retry layers with separate budgets.** The connector retries the HTTP call. The agent's `retry` node retries the whole step once, and only if the connector marked the error `retryable`. The worst case is bounded at 6 HTTP attempts instead of multiplying during an outage.
 - **Key rules are checked in code, not only stated in prompts.** Citations must be article IDs that were actually retrieved. The reply's script must match the ticket's: if it doesn't, the agent re-asks once, then escalates. Prompt instructions alone got English tickets answered in Hindi; adding the code check took the golden score from 76.9% (single run) to 85.9% (mean of 3).
-- **Uncertain outcomes escalate.** LLM output that can't be parsed, a failed search, an answer that cites no retrieved article, or a wrong-language reply all go to a human instead of the customer. Nothing crashes. This doesn't stop every invented claim, though: a reply can cite a real article and still add something unsupported, which is what the 3 verified hallucinations were.
 - **Prompt-injection defence in depth.** Ticket text is wrapped in `<ticket>` tags and declared untrusted, and the classifier flags injection attempts. The escalation note is deterministic and never generated from ticket text, and every tool is read-only. The held-out set showed the detection layer alone isn't enough, which is why the other layers exist.
 - **Mock-first testing.** Each connector bug was first reproduced as a strict `xfail` test against the mock, then fixed; six were fixed in the move to async.
-- **Replay only what's non-deterministic.** CI replays recorded LLM responses and embeddings, while the graph, connector, retries and fault handling run live. A code change is tested against real model behaviour without a model in CI.
 
 ## Trade-offs
 
@@ -134,8 +131,8 @@ On real runs it flagged 6 of 24 replies. Checked by hand, 3 were real hallucinat
 |---|---|---|---|
 | Workflow graph (fixed nodes and edges) | ReAct agent that picks tools freely | Every path is testable, and failures are easy to attribute | Can't handle a ticket that needs a tool sequence nobody designed |
 | Local `qwen3:8b` | A large hosted model | No API cost, no ticket data leaves the machine, CI needs no keys | Classifier output sometimes can't be parsed, replies drift into the wrong language, injection detection missed a new phrasing, and each ticket takes about 11 s |
-| Escalate whenever unsure | Attempt an answer anyway | A wrong answer to a merchant costs more than a delayed one | Held-out escalation precision is 0.556, so humans handle many tickets the agent could have answered |
-| Two retry layers with separate budgets | Retry only in the connector, or only in the agent | Survives short outages without multiplying requests | Up to 6 HTTP attempts and about 20 s of extra latency before escalating during an outage |
+| Escalate whenever unsure: unparseable LLM output, a failed search, a reply citing no retrieved article, or a wrong-language reply | Attempt an answer anyway | A wrong answer to a merchant costs more than a delayed one, and nothing crashes | Held-out escalation precision is 0.556, so humans handle many tickets the agent could have answered (for example H07). It also doesn't stop every invented claim: a reply can cite a real article and still add something unsupported, which is what the 3 verified hallucinations were |
+| Two retry layers with separate budgets: the connector retries each HTTP call (2 retries, 20 s deadline); the agent retries the whole step once, only if the error is `retryable` | Retry only in the connector, or only in the agent | Survives short outages without multiplying requests | Up to 6 attempts per endpoint. The deadline only stops new retry waits, and a request already in flight can still run its 10 s timeout, so one connector call can take about 30 s and the worst case before escalating is about 60 s. Fast errors such as a 503 escalate within a few seconds |
 | Hybrid 1:1 retrieval kept for the agent runs | Switch to vector-only, which measured best | The language guard stayed the only variable between versions | Leaves about 0.08 retrieval MRR unused until vector-only is tested in the agent |
 | Exact numpy vector search | Chroma, FAISS or pgvector | 60 chunks need no extra infrastructure, and results are exact | No persistence, metadata filtering or scaling; a real KB would need a vector store |
 | Script check for reply language | A language-identification model | Deterministic, instant, no extra dependency | Can't tell English from Hinglish (both Latin script); only catches Devanagari vs Latin mismatches |
@@ -177,17 +174,15 @@ AGENT_LLM_MODE=replay CASSETTE_DIR=evals/cassettes/qwen3 KB_EMBEDDER=ollama:bge-
 
 ## Known limitations
 
-- **Small datasets.** 26 golden and 16 held-out cases make a ±3–4 point spread between runs normal. Only differences well beyond that are meaningful.
+The costs of individual design choices (unnecessary escalations, retry latency, judge reliability, small datasets, mock drift) are in the trade-offs table above. This list covers what doesn't work yet.
+
 - **Injection detection didn't generalise** to a new phrasing (see the security finding above).
-- **Too many escalations on unseen tickets.** Held-out escalation precision is 0.556: nearly half of the held-out escalations were unnecessary (for example H07, an answerable webhook question). Escalating is the safe failure, but it costs a human's time.
 - **Classifier output sometimes can't be parsed.** This happened on 1 of 26 and 1 of 16 tickets in some runs. Those tickets fail safe by escalating, but they still count as failures.
 - **Consistent failures:**
   - a Hindi refund ticket wrongly judged unanswerable (G06)
   - the deliberately misleading ticket, which repeats an article that doesn't apply (G18)
   - two category confusions (G25, H16)
   - an answerable webhook question escalated (H07)
-- **The judge is only moderately reliable,** especially on Hindi and Hinglish, so its flags need human review.
-- **Mock backend.** Endpoint shapes follow the Freshdesk v2 API as documented, but the mock doesn't replicate Freshdesk's 30-day default list filter or search indexing delay.
 
 ## Roadmap
 
